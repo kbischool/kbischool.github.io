@@ -46,9 +46,9 @@ export function authView(kind) {
 }
 
 /** Other KBI services, one tap from the sign-in page. */
-const SERVICES = [["Fees & Accounts", "Pay and track school fees", "https://school-fee-portal-4f0e6.web.app/"], ["E-learning", "Lessons and class resources", "https://kbischools.com.ng/lms"], ["CBT", "Computer-based tests", "https://kbischools.com.ng/signin/#/"]];
+const SERVICES = [["Fees & Accounts", "Pay and track school fees", "https://school-fee-portal-4f0e6.web.app/"]];
 const servicesBlock = () => h("div", { class: "services" }, h("h2", {}, "Other KBI services"),
-  SERVICES.map(([t, d, u]) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, t, h("span", {}, d))), h("a", { href: "../" }, "KBI Schools website", h("span", {}, "Back to the main site")));
+  SERVICES.map(([t, d, u]) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, t, h("span", {}, d))), h("a", { href: "../documents.html" }, "Documents & forms", h("span", {}, "Prospectus, forms and policies")), h("a", { href: "../" }, "KBI Schools website", h("span", {}, "Back to the main site")));
 
 export function forgotView() {
   const email = input({ id: "fe", type: "email", autocomplete: "email" }); const out = h("p", { role: "status", hidden: true });

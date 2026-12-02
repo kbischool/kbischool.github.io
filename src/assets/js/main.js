@@ -256,5 +256,27 @@
   if (isIOS && !standalone) { showInstallButtons(true); offerInstallCard(); }
   if (iosDialog) $$('[data-close-dialog]', iosDialog).forEach(function (b) { b.addEventListener('click', function () { iosDialog.close(); }); });
 
+  /* ---- Documents library: search, and a print button on document pages --- */
+  $$('[data-print]').forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { window.print(); }); });
+  var docBox = $('[data-doc-search]'), docInput = $('[data-doc-filter]');
+  if (docBox && docInput) {
+    docBox.hidden = false;
+    var docItems = $$('[data-doc-item]'), docGroups = $$('[data-doc-group]');
+    var docCount = $('[data-doc-count]'), docEmpty = $('[data-doc-empty]');
+    var filterDocs = function () {
+      var words = docInput.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      docItems.forEach(function (li) {
+        var hay = li.getAttribute('data-search') || '';
+        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      docGroups.forEach(function (g) { g.hidden = !$$('[data-doc-item]:not([hidden])', g).length; });
+      if (docCount) docCount.textContent = words.length ? shown + (shown === 1 ? ' document found' : ' documents found') : docItems.length + ' documents';
+      if (docEmpty) docEmpty.hidden = shown !== 0;
+    };
+    docInput.addEventListener('input', filterDocs);
+    filterDocs();
+  }
+
   onScroll();
 })();

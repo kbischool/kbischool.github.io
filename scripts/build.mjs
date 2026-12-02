@@ -86,6 +86,85 @@ const pages = readdirSync(pagesDir).filter((f) => f.endsWith('.html')).map((f) =
 });
 if (!pages.length) fail('No pages found in src/pages');
 
+/* ---- Documents library (src/documents, written by tools/documents/convert.py) ------------- */
+const docsDir = join(src, 'documents');
+const fmtSize = (bytes) => (bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB');
+const fileSize = (name) => fmtSize(statSync(join(docsDir, 'files', name)).size);
+let docsCatalog = null;
+if (existsSync(join(docsDir, 'catalog.json'))) {
+  docsCatalog = JSON.parse(read(join(docsDir, 'catalog.json')));
+  const ids = new Set();
+  for (const d of docsCatalog.documents) {
+    if (ids.has(d.id)) fail(`documents/catalog.json: duplicate id ${d.id}`);
+    ids.add(d.id);
+    if (!existsSync(join(docsDir, 'content', `${d.id}.html`))) fail(`documents: missing content/${d.id}.html`);
+    for (const k of ['pdf', 'docx']) if (d[k] && !existsSync(join(docsDir, 'files', d[k]))) fail(`documents: missing files/${d[k]}`);
+  }
+  const docActions = (d, withRead) => {
+    const links = [];
+    if (withRead) links.push(`<a class="btn btn-secondary btn-sm" href="{{base}}documents/${d.id}.html">Read<span class="sr-only"> ${esc(d.title)} online</span></a>`);
+    if (d.pdf) links.push(`<a class="btn ${withRead ? 'btn-ghost' : 'btn-primary'} btn-sm" href="{{base}}documents/files/${d.pdf}" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>PDF <span class="doc-size">${fileSize(d.pdf)}</span><span class="sr-only"> of ${esc(d.title)}</span></a>`);
+    if (d.docx) links.push(`<a class="btn ${withRead ? 'btn-ghost' : 'btn-secondary'} btn-sm" href="{{base}}documents/files/${d.docx}" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Word <span class="doc-size">${fileSize(d.docx)}</span><span class="sr-only"> copy of ${esc(d.title)}</span></a>`);
+    return links.join('');
+  };
+  const library = docsCatalog.categories.map((c) => {
+    const items = docsCatalog.documents.filter((d) => d.cat === c.id);
+    if (!items.length) return '';
+    return `<section class="doc-group" id="${c.id}" data-doc-group>
+      <div class="section-head"><h2>${esc(c.title)}</h2><p class="lede">${esc(c.intro)}</p></div>
+      <ul class="doc-list">${items.map((d) => `
+        <li class="doc-item" data-doc-item data-search="${esc((d.title + ' ' + d.desc + ' ' + d.who).toLowerCase())}">
+          <div class="doc-item-main">
+            <h3><a href="{{base}}documents/${d.id}.html">${esc(d.title)}</a></h3>
+            <p>${esc(d.desc)}</p>
+            <p class="doc-meta"><span class="badge badge--muted">${esc(d.who)}</span>${d.docx ? '<span class="badge">Form</span>' : ''}</p>
+          </div>
+          <div class="doc-item-actions">${docActions(d, true)}</div>
+        </li>`).join('')}
+      </ul>
+    </section>`;
+  }).join('\n');
+  const libPage = pages.find((p) => p.file === 'documents');
+  if (libPage) libPage.body = libPage.body.replace('{{documents_library}}', library);
+
+  for (const d of docsCatalog.documents) {
+    const content = read(join(docsDir, 'content', `${d.id}.html`));
+    const cat = docsCatalog.categories.find((c) => c.id === d.cat);
+    const isForm = Boolean(d.docx);
+    const intro = isForm
+      ? 'This is a form. Download it to print and complete by hand, or open the Word copy and type before you print. Return it to the school office.'
+      : d.kind === 'fees'
+        ? 'Fees can be reviewed by management each term. Please confirm with the school office before you pay.'
+        : 'You can read this document on this page, download it as a PDF, or print it.';
+    pages.push({
+      file: `documents/${d.id}`,
+      meta: {
+        title: `${esc(d.title)} · KBI Schools`,
+        description: esc(`${d.desc} Read it online or download it from the KBI Schools documents library.`),
+        nav: 'documents', hero: 'page', crumb: esc(d.title), h1: esc(d.title), lede: esc(d.desc),
+        parent: 'Documents|documents.html'
+      },
+      body: `<section class="section section--tight">
+  <div class="container container--doc">
+    <div class="doc-actions" role="group" aria-label="Ways to use this document">
+      ${docActions(d, false)}
+      <button class="btn btn-secondary btn-sm" type="button" data-print hidden>Print this page</button>
+    </div>
+    <p class="small muted doc-intro">${esc(intro)}</p>
+    <article class="doc" aria-label="${esc(d.title)}">
+${content}
+    </article>
+    <div class="doc-foot">
+      <p class="small muted">${esc(cat.title)} · ${esc(docsCatalog.updated)}. Documents can change between sessions. If you are unsure you have the latest version, ask the school office on <a href="tel:+2348126909498">+234 812 690 9498</a>.</p>
+      <a class="btn btn-secondary btn-sm" href="{{base}}documents.html#${d.cat}">Back to all ${esc(cat.title.toLowerCase())}</a>
+    </div>
+  </div>
+</section>`
+    });
+  }
+  if (existsSync(join(docsDir, 'files'))) cpSync(join(docsDir, 'files'), join(out, 'documents/files'), { recursive: true });
+}
+
 const sameAs = [
   'https://www.facebook.com/kbischoolsibadan/',
   'https://x.com/kbi_schools',
@@ -131,7 +210,8 @@ for (const p of pages) {
   let content = tokens(p.body);
 
   if (meta.hero === 'page') {
-    const crumb = `<ol class="breadcrumb" aria-label="Breadcrumb"><li><a href="${base}">Home</a></li><li aria-current="page">${meta.crumb || meta.h1}</li></ol>`;
+    const [parentName, parentHref] = meta.parent ? meta.parent.split('|').map((x) => x.trim()) : [];
+    const crumb = `<ol class="breadcrumb" aria-label="Breadcrumb"><li><a href="${base}">Home</a></li>${parentName ? `<li><a href="${base}${parentHref}">${parentName}</a></li>` : ''}<li aria-current="page">${meta.crumb || meta.h1}</li></ol>`;
     const sub = meta.subnav
       ? `<nav class="subnav" aria-label="On this page">${meta.subnav.split(';').map((s) => { const [id, label] = s.split('|').map((x) => x.trim()); return `<a href="#${id}">${label}</a>`; }).join('')}</nav>`
       : '';
@@ -145,7 +225,8 @@ for (const p of pages) {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
-        { '@type': 'ListItem', position: 2, name: (meta.crumb || meta.h1).replace(/&amp;/g, '&'), item: url }
+        ...(meta.parent ? [{ '@type': 'ListItem', position: 2, name: meta.parent.split('|')[0].trim(), item: homeUrl + meta.parent.split('|')[1].trim() }] : []),
+        { '@type': 'ListItem', position: meta.parent ? 3 : 2, name: (meta.crumb || meta.h1).replace(/&amp;/g, '&'), item: url }
       ]
     }));
   }
@@ -211,7 +292,7 @@ const walk = (dir) => {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { walk(p); continue; }
     const rel = relative(out, p).split('\\').join('/');
-    if (rel === 'sw.js' || rel === 'robots.txt' || rel === 'sitemap.xml' || rel === '404.html' || /screenshot-/.test(rel) || /og-image|logo-square|logo\.png|favicon-(16|48|180|192|512)|maskable/.test(rel)) continue;
+    if (rel.startsWith('documents/') || rel === 'sw.js' || rel === 'robots.txt' || rel === 'sitemap.xml' || rel === '404.html' || /screenshot-/.test(rel) || /og-image|logo-square|logo\.png|favicon-(16|48|180|192|512)|maskable/.test(rel)) continue;
     precache.add(base + rel + (/^assets\/(css|js)\//.test(rel) ? `?v=${version}` : ''));
   }
 };
@@ -220,4 +301,4 @@ write(join(out, 'sw.js'), read(join(src, 'sw.template.js'))
   .replace('__VERSION__', version).replace('__BASE__', base)
   .replace('__PRECACHE__', JSON.stringify([...precache].sort(), null, 2)));
 
-console.log(`Built ${pages.length} pages, ${precache.size} precached files. base=${base} origin=${origin} version=${version}`);
+console.log(`Built ${pages.length} pages (${docsCatalog ? docsCatalog.documents.length : 0} documents), ${precache.size} precached files. base=${base} origin=${origin} version=${version}`);

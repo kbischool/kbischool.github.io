@@ -1,0 +1,309 @@
+{
+  "updated": "2026/2027 session",
+  "categories": [
+    {
+      "id": "admissions",
+      "title": "Admission and school profile",
+      "intro": "Everything a family needs to know about KBI Schools and how to apply."
+    },
+    {
+      "id": "fees",
+      "title": "Fees",
+      "intro": "The fee schedule for the current term."
+    },
+    {
+      "id": "forms",
+      "title": "Forms for parents",
+      "intro": "Print, complete and return these to the school office. Word copies are provided so you can type before printing."
+    },
+    {
+      "id": "policies",
+      "title": "Policies, handbooks and safety",
+      "intro": "How the school keeps pupils safe and what we expect from pupils, parents and the community."
+    }
+  ],
+  "documents": [
+    {
+      "id": "school-prospectus",
+      "cat": "admissions",
+      "title": "School Prospectus 2026/2027",
+      "desc": "A full introduction to the school: its sections, facilities, values and programmes.",
+      "who": "Prospective parents",
+      "kind": "doc",
+      "words": 569,
+      "pdf": "kbi-school-prospectus.pdf"
+    },
+    {
+      "id": "school-brochure",
+      "cat": "admissions",
+      "title": "School Brochure",
+      "desc": "The eight-slide brochure: welcome, vision and mission, programmes and how to reach us.",
+      "who": "Prospective parents",
+      "kind": "slides",
+      "words": 545,
+      "pdf": "kbi-school-brochure.pdf"
+    },
+    {
+      "id": "why-choose-us",
+      "cat": "admissions",
+      "title": "Why Choose KBI Schools? (flyer)",
+      "desc": "A one-page summary of why families choose KBI Schools.",
+      "who": "Prospective parents",
+      "kind": "slides",
+      "words": 150,
+      "pdf": "kbi-why-choose-us.pdf"
+    },
+    {
+      "id": "admission-welcome-pack",
+      "cat": "admissions",
+      "title": "Admission Welcome Pack",
+      "desc": "Our policies explained for new families: fees, attendance, uniforms and discipline.",
+      "who": "New parents",
+      "kind": "doc",
+      "words": 758,
+      "pdf": "kbi-admission-welcome-pack.pdf"
+    },
+    {
+      "id": "admission-form",
+      "cat": "admissions",
+      "title": "Admission Form",
+      "desc": "Application form for a new pupil. Complete it in block capitals and return it with the documents it lists.",
+      "who": "Prospective parents",
+      "kind": "doc",
+      "words": 167,
+      "pdf": "kbi-admission-form.pdf",
+      "docx": "kbi-admission-form.docx"
+    },
+    {
+      "id": "parent-school-agreement",
+      "cat": "admissions",
+      "title": "Parent and School Agreement",
+      "desc": "The promises the school and parents make to each other, signed on admission.",
+      "who": "New parents",
+      "kind": "doc",
+      "words": 296,
+      "pdf": "kbi-parent-school-agreement.pdf",
+      "docx": "kbi-parent-school-agreement.docx"
+    },
+    {
+      "id": "school-fees",
+      "cat": "fees",
+      "title": "School fees, First Term 2026/2027",
+      "desc": "Class-by-class fees, school store items and optional services for every class from Crèche to SSS3.",
+      "who": "Parents",
+      "kind": "fees",
+      "words": 679
+    },
+    {
+      "id": "student-details-update-form",
+      "cat": "forms",
+      "title": "Student Details Update Form",
+      "desc": "A yearly update of your child's and your family's details.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 69,
+      "pdf": "kbi-student-details-update-form.pdf",
+      "docx": "kbi-student-details-update-form.docx"
+    },
+    {
+      "id": "student-medical-health-record-form",
+      "cat": "forms",
+      "title": "Student Medical and Health Record Form",
+      "desc": "Health information and emergency consent for your child.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 182,
+      "pdf": "kbi-student-medical-health-record-form.pdf",
+      "docx": "kbi-student-medical-health-record-form.docx"
+    },
+    {
+      "id": "authorised-pickup-form",
+      "cat": "forms",
+      "title": "Authorised Pick-up Form",
+      "desc": "Names the people who are allowed to collect your child.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 139,
+      "pdf": "kbi-authorised-pickup-form.pdf",
+      "docx": "kbi-authorised-pickup-form.docx"
+    },
+    {
+      "id": "absence-early-dismissal-form",
+      "cat": "forms",
+      "title": "Pupil Absence and Early Dismissal Form",
+      "desc": "A written request for your child to be absent or collected early.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 99,
+      "pdf": "kbi-absence-early-dismissal-form.pdf",
+      "docx": "kbi-absence-early-dismissal-form.docx"
+    },
+    {
+      "id": "excursion-media-consent-form",
+      "cat": "forms",
+      "title": "Excursion and Media Consent Form",
+      "desc": "Consent for an excursion and for photographs of your child.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 190,
+      "pdf": "kbi-excursion-media-consent-form.pdf",
+      "docx": "kbi-excursion-media-consent-form.docx"
+    },
+    {
+      "id": "extra-lessons-consent",
+      "cat": "forms",
+      "title": "Consent for Extra Lessons",
+      "desc": "Consent for after-school or extra lessons.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 61,
+      "pdf": "kbi-extra-lessons-consent.pdf",
+      "docx": "kbi-extra-lessons-consent.docx"
+    },
+    {
+      "id": "medication-consent-form",
+      "cat": "forms",
+      "title": "Medication Administration Consent Form",
+      "desc": "Consent for the school to give your child medicine, with a log of each dose.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 118,
+      "pdf": "kbi-medication-consent-form.pdf",
+      "docx": "kbi-medication-consent-form.docx"
+    },
+    {
+      "id": "school-transport-form",
+      "cat": "forms",
+      "title": "School Transport Registration and Agreement",
+      "desc": "Register your child for the school bus.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 143,
+      "pdf": "kbi-school-transport-form.pdf",
+      "docx": "kbi-school-transport-form.docx"
+    },
+    {
+      "id": "withdrawal-transfer-form",
+      "cat": "forms",
+      "title": "Student Withdrawal and Transfer Request Form",
+      "desc": "Request to withdraw or transfer a pupil, with the clearance steps.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 129,
+      "pdf": "kbi-withdrawal-transfer-form.pdf",
+      "docx": "kbi-withdrawal-transfer-form.docx"
+    },
+    {
+      "id": "parent-complaint-form",
+      "cat": "forms",
+      "title": "Parent Complaint Form",
+      "desc": "Put a concern in writing. Every written complaint is read and answered.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 100,
+      "pdf": "kbi-parent-complaint-form.pdf",
+      "docx": "kbi-parent-complaint-form.docx"
+    },
+    {
+      "id": "parents-feedback-form",
+      "cat": "forms",
+      "title": "Parents Feedback Form",
+      "desc": "An anonymous form for your views on the school each term.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 215,
+      "pdf": "kbi-parents-feedback-form.pdf",
+      "docx": "kbi-parents-feedback-form.docx"
+    },
+    {
+      "id": "student-handbook",
+      "cat": "policies",
+      "title": "Student Handbook and Code of Conduct",
+      "desc": "School hours, uniform, conduct and the pledge every pupil makes.",
+      "who": "Pupils and parents",
+      "kind": "doc",
+      "words": 519,
+      "pdf": "kbi-student-handbook.pdf"
+    },
+    {
+      "id": "anti-bullying-policy",
+      "cat": "policies",
+      "title": "Anti-Bullying Policy",
+      "desc": "What counts as bullying, how to report it and how the school responds.",
+      "who": "Pupils and parents",
+      "kind": "doc",
+      "words": 425,
+      "pdf": "kbi-anti-bullying-policy.pdf"
+    },
+    {
+      "id": "ict-acceptable-use-policy",
+      "cat": "policies",
+      "title": "ICT Acceptable Use and Online Safety Policy",
+      "desc": "Safe and responsible use of computers and the internet.",
+      "who": "Pupils and parents",
+      "kind": "doc",
+      "words": 258,
+      "pdf": "kbi-ict-acceptable-use-policy.pdf"
+    },
+    {
+      "id": "data-protection-policy",
+      "cat": "policies",
+      "title": "Data Protection and Privacy Policy",
+      "desc": "How information about pupils, parents and staff is collected, used and protected.",
+      "who": "Everyone",
+      "kind": "doc",
+      "words": 458,
+      "pdf": "kbi-data-protection-policy.pdf"
+    },
+    {
+      "id": "child-protection-policy",
+      "cat": "policies",
+      "title": "Child Protection and Safeguarding Policy",
+      "desc": "The safeguarding rules that apply to everyone in the school.",
+      "who": "Everyone",
+      "kind": "doc",
+      "words": 559,
+      "pdf": "kbi-child-protection-policy.pdf"
+    },
+    {
+      "id": "security-advisory-parents",
+      "cat": "policies",
+      "title": "Security Advisory: Parents and Guardians",
+      "desc": "Safety guidance and pick-up rules for parents and guardians.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 344,
+      "pdf": "kbi-security-advisory-parents.pdf"
+    },
+    {
+      "id": "security-advisory-students",
+      "cat": "policies",
+      "title": "Security Advisory: Students and Pupils",
+      "desc": "Child-friendly safety rules for pupils.",
+      "who": "Pupils",
+      "kind": "doc",
+      "words": 335,
+      "pdf": "kbi-security-advisory-students.pdf"
+    },
+    {
+      "id": "security-advisory-community",
+      "cat": "policies",
+      "title": "Security Advisory: General Community",
+      "desc": "Safety guidance for the wider school community.",
+      "who": "Everyone",
+      "kind": "doc",
+      "words": 412,
+      "pdf": "kbi-security-advisory-community.pdf"
+    },
+    {
+      "id": "whatsapp-group-rules",
+      "cat": "policies",
+      "title": "WhatsApp Group Rules",
+      "desc": "The rules for the parents' WhatsApp group.",
+      "who": "Parents",
+      "kind": "doc",
+      "words": 172,
+      "pdf": "kbi-whatsapp-group-rules.pdf"
+    }
+  ]
+}

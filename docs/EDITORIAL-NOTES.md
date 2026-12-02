@@ -33,3 +33,8 @@ Enquiry forms use FormSubmit. See the "enquiry forms" section in [DEPLOYMENT.md]
 ## Photos
 
 No campus photographs are in the repository. The Facilities page uses line icons until real photos are added (see [CUSTOMIZING.md](CUSTOMIZING.md)). Photos should be under 200 KB each, in `.webp` or `.jpg`.
+
+## Open points after the move to kbischools.com.ng
+- The old SchoolsFocus site (result checker, LMS, CBT) is no longer linked. Results and e-learning now point to the KBI Portal. There is no replacement for computer-based testing yet; the ICT and Academics pages still describe CBT, so reword or remove those lines once the school decides.
+- The fee schedule is built from the class invoices. Five textbook prices (Nursery 2, Primary 1 to 4) are ₦480 lower on the invoices than on the printed Primary bill. Confirm which is right, correct the source file and re-run `tools/documents/convert.py`.
+- The invoices say at least 50% before resumption; the printed bill says 100%. The public fee page leaves the rule out until the school decides.
