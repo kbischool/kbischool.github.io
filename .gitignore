@@ -4,3 +4,4 @@ dist/
 Thumbs.db
 *.log
 .vscode/
+__pycache__/

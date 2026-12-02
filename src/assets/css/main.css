@@ -427,3 +427,78 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 @media (min-width:64rem) and (max-width:79.99rem){.brand-motto{display:none}.header-actions .hdr-portal,.header-actions .hdr-apply{display:inline-flex}.nav-link,.nav-group>summary{padding-inline:.55rem;font-size:.9rem}}
 @media (min-width:80rem){.brand-motto{display:block}}
 @media (max-width:35.99rem){.brand-motto{display:none}.header-bar{gap:var(--space-2)}.header-actions{gap:.35rem}.brand img{width:2.5rem;height:auto}}
+
+
+/* ---- Documents library and document pages --------------------------------- */
+.container--doc{max-width:52rem}
+.doc-tools{display:flex;flex-wrap:wrap;align-items:end;gap:var(--space-3) var(--space-5);margin-bottom:var(--space-3)}
+.doc-search{flex:1 1 20rem;max-width:30rem}
+.doc-search[hidden]{display:none}
+.doc-empty{padding:var(--space-4);border:var(--border);border-radius:var(--radius-m);background:var(--warning-soft);color:var(--text)}
+.doc-group{padding-block:var(--space-6);scroll-margin-top:calc(var(--header-h) + 1rem)}
+.doc-group+.doc-group{border-top:var(--border)}
+.doc-group[hidden],.doc-item[hidden]{display:none}
+.doc-group .section-head{margin-bottom:var(--space-5)}
+.doc-group .section-head h2{font-size:var(--step-2)}
+.doc-list{display:grid;gap:var(--space-3)}
+.doc-item{display:grid;gap:var(--space-3);padding:var(--space-4) var(--space-5);border:var(--border);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--shadow-s)}
+.doc-item h3{font-size:var(--step-1);letter-spacing:-.015em}
+.doc-item h3 a{color:var(--text);text-decoration:none}
+.doc-item h3 a:hover{color:var(--brand);text-decoration:underline}
+.doc-item p{margin-top:.35rem;color:var(--muted);font-size:var(--step--1);line-height:1.55}
+.doc-item .doc-meta{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.doc-item-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.doc-size{font-weight:500;opacity:.75}
+@media (min-width:48rem){.doc-item{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-5)}.doc-item-actions{justify-content:flex-end}}
+.doc-help{margin-top:var(--space-6)}
+.doc-help h2{font-size:var(--step-1)}
+.doc-help p{max-width:none}
+.doc-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.doc-actions[hidden],[data-print][hidden]{display:none}
+.doc-intro{margin-block:var(--space-3) var(--space-5);max-width:40rem}
+.doc{padding:var(--space-5);border:var(--border);border-radius:var(--radius-m);background:var(--surface);line-height:1.7;color:var(--text)}
+.doc>*+*{margin-top:var(--space-4)}
+.doc h2{margin-top:var(--space-6);font-size:var(--step-2);letter-spacing:-.02em}
+.doc h2:first-child{margin-top:0}
+.doc ul{list-style:disc;padding-left:1.4rem;display:grid;gap:.4rem}
+.doc ol{list-style:decimal;padding-left:1.6rem;display:grid;gap:.5rem}
+.doc li::marker{color:var(--brand)}
+.doc-sub{color:var(--muted)}
+.doc .table-wrap{overflow-x:auto}
+.doc-table{min-width:30rem}
+.doc-table th[scope=row]{width:34%;text-align:left;font-weight:650;color:var(--text);background:var(--sunken)}
+.doc-table td,.doc-table td:first-child{font-weight:400;color:var(--text)}
+.doc-table td:empty{height:2.6rem}
+.doc-table p{margin:0}
+.doc-table p+p{margin-top:.4rem}
+.doc-table ul{margin-top:.3rem}
+.doc-fees{min-width:36rem}
+.doc-fees tbody th[scope=row]{width:auto}
+.doc-fees .total th,.doc-fees .total td{background:var(--brand-soft)}
+.doc-fees td.num{text-align:right}
+.doc-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--space-3)}
+.doc-box{padding:var(--space-4);border:var(--border);border-radius:var(--radius-s);background:var(--sunken)}
+.doc-box p+p{margin-top:.5rem}
+.blank{display:inline-block;min-width:8rem;margin-inline:.25rem;border-bottom:1.5px solid var(--line-strong);vertical-align:baseline}
+.writing-lines span{display:block;height:2.2rem;border-bottom:1.5px solid var(--line-strong)}
+.doc-slide{padding-block:var(--space-4);border-top:var(--border)}
+.doc-slide:first-child{padding-top:0;border-top:0}
+.doc-slide>*+*{margin-top:.6rem}
+.doc-slide h2{margin-top:0}
+.doc-slide-no{display:block;margin-bottom:.4rem;font:700 .6875rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.doc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-5)}
+.doc-foot p{max-width:38rem}
+@media print{
+  .doc-actions,.doc-intro,.doc-foot,.breadcrumb,.doc-tools{display:none!important}
+  .page-hero{padding-block:0 .5rem;background:none}
+  .page-hero .lede{display:none}
+  .doc{border:0;padding:0}
+  .doc-table{min-width:0}
+  .doc .table-wrap{overflow:visible}
+}
+/* Document tables keep their grid on phones (the site's stacked-card layout would break forms and fee grids) */
+.doc-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+.doc-table tr{display:table-row;padding:0;border-bottom:0}
+.doc-table td,.doc-table td:first-child{display:table-cell;text-align:left;padding:.85rem 1rem;border-bottom:var(--border)}
+.doc-table td.num{text-align:right}
+.doc-table tbody tr:last-child td,.doc-table tbody tr:last-child th{border-bottom:0}

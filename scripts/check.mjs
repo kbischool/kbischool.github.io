@@ -2,7 +2,7 @@
  * Post-build checks on dist/. Fails (exit 1) only for problems that would ship a broken site:
  * missing files, broken internal links or anchors, invalid manifest, bad service worker precache list.
  */
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,6 +13,7 @@ const bad = (m) => problems.push(m);
 const base = JSON.parse(readFileSync(join(dist, 'site.webmanifest'), 'utf8')).scope;
 const stripBase = (p) => (p.startsWith(base) ? p.slice(base.length) : null);
 const htmlFiles = readdirSync(dist).filter((f) => f.endsWith('.html'));
+if (existsSync(join(dist, 'documents'))) for (const f of readdirSync(join(dist, 'documents'))) if (f.endsWith('.html')) htmlFiles.push('documents/' + f);
 
 const idsByFile = {};
 for (const f of htmlFiles) {
@@ -24,6 +25,9 @@ for (const f of htmlFiles) {
   const html = readFileSync(join(dist, f), 'utf8');
   if (/\{\{[^}]+\}\}/.test(html)) bad(`${f}: unresolved template token ${html.match(/\{\{[^}]+\}\}/)[0]}`);
   if (!/<title>[^<]{5,}<\/title>/.test(html)) bad(`${f}: missing title`);
+  const idList = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const dupe = idList.find((x, i) => idList.indexOf(x) !== i);
+  if (dupe) bad(`${f}: duplicate id "${dupe}"`);
   if (!/<meta name="description" content="[^"]{40,}/.test(html)) warn.push(`${f}: short or missing meta description`);
   if ((html.match(/<h1[ >]/g) || []).length !== 1) bad(`${f}: expected exactly one h1`);
   if (/\sstyle="/.test(html)) bad(`${f}: inline style attribute (blocked by the Content Security Policy)`);
@@ -76,6 +80,20 @@ for (const u of list) {
 if (!list.includes(base + 'offline.html')) bad('sw: offline.html is not precached');
 if (!existsSync(join(dist, '404.html'))) bad('404.html missing');
 
+/* documents: nothing sensitive and nothing oversized may ship */
+const docFiles = join(dist, 'documents', 'files');
+if (existsSync(docFiles)) {
+  for (const f of readdirSync(docFiles)) {
+    if (!/\.(pdf|docx)$/.test(f)) bad(`documents/files/${f}: only PDF and Word files may be published`);
+    if (statSync(join(docFiles, f)).size > 5 * 1024 * 1024) bad(`documents/files/${f}: larger than 5 MB`);
+  }
+  const forbidden = /(account number|account name|0123987925|wema bank|moniepoint|payslip|debtors? register|\bpaye\b|marking guide)/i;
+  for (const f of htmlFiles.filter((x) => x.startsWith('documents/'))) {
+    const m = readFileSync(join(dist, f), 'utf8').match(forbidden);
+    if (m) bad(`${f}: contains "${m[0]}", which must not be published`);
+  }
+}
+
 for (const w of warn) console.warn('warning: ' + w);
 if (problems.length) { console.error('\nCHECK FAILED:\n- ' + problems.join('\n- ') + '\n'); process.exit(1); }
-console.log(`Checks passed: ${htmlFiles.length} pages, manifest, service worker precache of ${list.length} files.`);
+console.log(`Checks passed: ${htmlFiles.length} pages (${htmlFiles.filter((x) => x.startsWith('documents/')).length - 0} in documents/), manifest, service worker precache of ${list.length} files.`);

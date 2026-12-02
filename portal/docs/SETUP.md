@@ -16,7 +16,7 @@ The KBI Portal keeps accounts and school records in **Firebase**, Google's free 
 ## Part 3: Turn on sign-in
 1. **Build > Authentication > Get started > Sign-in method.**
 2. Enable **Email/Password**. Optionally enable **Google**.
-3. **Settings > Authorized domains > Add domain**: add `kbischool.github.io`. When you later move the site to its own domain (for example kbischools.com.ng), add that domain here too.
+3. **Settings > Authorized domains > Add domain**: add `kbischool.github.io`, `kbischools.com.ng` and `www.kbischools.com.ng`.
 
 ## Part 4: Create the database
 1. **Build > Firestore Database > Create database.** Pick a location near Nigeria (for example `eur3`), which cannot be changed later.
@@ -55,7 +55,7 @@ Open **Firestore Database > Indexes > Composite > Add index**:
 2. Collection `audit`: `schoolId` Ascending, `at` Descending, scope **Collection**.
 
 ## Part 9: Protect the API key
-In https://console.cloud.google.com choose the project, open **APIs & Services > Credentials**, click the **Browser key**, set **Application restrictions** to **Websites**, and add `kbischool.github.io/*` (and your own domain later) and `localhost/*`.
+In https://console.cloud.google.com choose the project, open **APIs & Services > Credentials**, click the **Browser key**, set **Application restrictions** to **Websites**, and add `kbischool.github.io/*`, `kbischools.com.ng/*`, `www.kbischools.com.ng/*` and `localhost/*`.
 
 ## Roles
 | Role | How they get in |

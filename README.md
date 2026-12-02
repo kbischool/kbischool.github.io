@@ -9,7 +9,7 @@
 [![Deploy](https://github.com/kbischool/kbischool.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/kbischool/kbischool.github.io/actions/workflows/deploy.yml)
 [![CodeQL](https://github.com/kbischool/kbischool.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/kbischool/kbischool.github.io/actions/workflows/codeql.yml)
 
-[Live site](https://kbischool.github.io/) · [Docs](docs/) · [Report an issue](https://github.com/kbischool/kbischool.github.io/issues)
+[Live site](https://kbischools.com.ng/) · [Docs](docs/) · [Report an issue](https://github.com/kbischool/kbischool.github.io/issues)
 
 </div>
 
@@ -28,7 +28,8 @@ The public website of Knowledge Base International Schools (KBI Schools), a priv
 - A Register page with an admission application for intending parents and a portal registration request for current parents; both go to the school email
 - The **KBI Portal** (`portal/`): attendance registers, score sheets and report cards for the owner, admins, teachers, students and parents, built on [Termbook](https://github.com/termbook/termbook.github.io) (MIT). See [portal/docs/SETUP.md](portal/docs/SETUP.md)
 - A Portal page that explains the roles, links to the KBI Portal and to Fees & Accounts (the separate school fee system), and lists results, e-learning, CBT and admission links
-- Quick links to the portal login, result checker, e-learning, CBT and online application
+- A **Documents & forms** library (`documents.html`): prospectus, brochure, fee schedule, admission and parent forms, handbook and policies, each readable as text and downloadable as PDF (forms also as Word). See [docs/DOCUMENTS.md](docs/DOCUMENTS.md)
+- Quick links to the KBI Portal, Fees & Accounts, e-learning, documents and online application
 - Admission and contact forms with inline validation that deliver to the school's email
 - Installable on Android and iPhone, with an offline page and an in-page "update ready" prompt
 - Light and dark themes that follow the device and remember the visitor's choice
@@ -37,7 +38,7 @@ The public website of Knowledge Base International Schools (KBI Schools), a priv
 
 ## How to use it
 
-Browse the site at [kbischool.github.io](https://kbischool.github.io/). Use **Apply now** to start an admission, or **Contact** to message the school. On a phone, use your browser's menu to add it to your home screen.
+Browse the site at [kbischools.com.ng](https://kbischools.com.ng/). Use **Apply now** to start an admission, or **Contact** to message the school. On a phone, use your browser's menu to add it to your home screen.
 
 ## Tech stack
 
