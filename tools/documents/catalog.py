@@ -37,7 +37,7 @@ DOCS = [
          desc="The promises the school and parents make to each other, signed on admission.", who="New parents"),
 
     # ---- Fees (generated)
-    dict(id="school-fees", cat="fees", kind="fees", src="docs_a/02_Fees_and_Finance/Class_Invoices_2026-2027.xlsx", title="School fees, First Term 2026/2027",
+    dict(id="school-fees", cat="fees", kind="fees", src="docs_a/02_Fees_and_Finance/Invoice_Fee_Breakdown_2026-2027.xlsx", title="School fees, First Term 2026/2027",
          desc="Class-by-class fees, school store items and optional services for every class from Crèche to SSS3.", who="Parents"),
 
     # ---- Forms for parents

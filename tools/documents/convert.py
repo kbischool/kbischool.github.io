@@ -412,65 +412,71 @@ def naira(n):
 
 
 def convert_fees(path):
-    wb = openpyxl.load_workbook(str(path), data_only=False)
-    sections = {}
-    for ws in wb.worksheets:
-        sec = str(ws["B7"].value).strip()
-        cls = str(ws["E7"].value).strip() if ws["E7"].value else ws.title
-        items = []
-        for r in range(11, 26):
-            code, desc, amt = ws.cell(r, 1).value, ws.cell(r, 2).value, ws.cell(r, 5).value
-            if not desc:
-                continue
-            if not isinstance(amt, (int, float)):
-                raise SystemExit(f"{ws.title}: row {r} amount is not a number: {amt!r}")
-            items.append((str(code), str(desc), amt))
-        sections.setdefault(sec, []).append((cls, items))
+    """One sheet, one row per class: columns are the fee items (the school's accurate invoice breakdown)."""
+    ws = openpyxl.load_workbook(str(path), data_only=False).worksheets[0]
+    header = [str(c.value).strip() if c.value else "" for c in ws[1]]
+    while header and not header[-1]:
+        header.pop()
+    if header[-1] != "GRAND TOTAL":
+        raise SystemExit("fee workbook: the last column must be GRAND TOTAL")
+    labels = {
+        "AD-FORM": "Admission / registration form", "TUITION": "Tuition fee", "PTA/EXAM": "PTA levy and examinations",
+        "REPORT CARD": "Report card", "PRACTICALS": "Practicals", "TEXTBOOKS": "Textbooks", "NB & STAT": "Notebooks and stationery",
+        "UNIFORM": "Uniform", "HOODY": "Hoody", "SPORTSWEAR": "Sportswear", "AFTERSCHOOL": "Afterschool programme (optional)",
+        "EXCURSION": "Excursion", "EXTERNAL EXAMINATION": "External examination", "GRADUATION/ SPORTS/PARTY": "Graduation, sports and party",
+    }
+    school_fee_cols = ["AD-FORM", "TUITION", "PTA/EXAM", "REPORT CARD", "PRACTICALS"]
+    classes = []
+    for r in range(2, ws.max_row + 1):
+        cls = ws.cell(r, 1).value
+        if not cls:
+            continue
+        row = {}
+        for ci, h in enumerate(header[1:-1], start=2):
+            v = ws.cell(r, ci).value
+            if v is None:
+                v = 0
+            if not isinstance(v, (int, float)):
+                raise SystemExit(f"{cls}: {h} is not a number: {v!r}")
+            row[h] = v
+        unknown = [h for h in row if h not in labels]
+        if unknown:
+            raise SystemExit(f"fee workbook has a column this script does not know: {unknown}")
+        classes.append((str(cls).strip(), row))
 
-    pretty = {"CRECHE & PLAYGROUP": "Crèche and Playgroup"}
-    school_fee_codes = ["AD-FORM", "TUITION", "PTA", "EXAM", "REPORT CARD", "PRACTICALS"]
-    store_codes = ["TEXTBOOKS", "NB & STAT", "UNIFORM", "HOODY", "SPORTSWEAR"]
+    sections = [("Crèche, Playgroup and Nursery", ("CRECHE", "PG", "NUR")), ("Primary", ("PRY",)), ("Junior Secondary (JSS)", ("JSS",)), ("Senior Secondary (SSS)", ("SSS",))]
     out = []
-    expected_bill = {"PRY": 41500, "JSS": 49000, "SSS": 58000}
-    for sec, classes in sections.items():
-        name = pretty.get(sec, sec.title())
-        # Rows: only fee items that are charged to at least one class in this section
-        codes = []
-        for _, items in classes:
-            for c, d, a in items:
-                if a and c not in [x[0] for x in codes]:
-                    codes.append((c, d))
-        head = "".join(f'<th scope="col" class="num">{esc(c)}</th>' for c, _ in classes)
+    covered = set()
+    for name, prefixes in sections:
+        group = [(c, r) for c, r in classes if c.startswith(prefixes)]
+        covered.update(c for c, _ in group)
+        if not group:
+            continue
+        head = "".join(f'<th scope="col" class="num">{esc(c)}</th>' for c, _ in group)
         body = []
-        for code, desc in codes:
-            cells = []
-            for _, items in classes:
-                a = {c: x for c, _, x in items}.get(code, 0)
-                cells.append(f'<td class="num">{naira(a) if a else "–"}</td>')
-            body.append(f'<tr><th scope="row">{esc(desc)}</th>{"".join(cells)}</tr>')
-        sub, tot = [], []
-        for cls, items in classes:
-            s = sum(a for c, _, a in items if c in school_fee_codes)
-            st = sum(a for c, _, a in items if c in store_codes)
-            af = sum(a for c, _, a in items if c == "AFTERSCHOOL")
-            ot = sum(a for c, _, a in items if c not in school_fee_codes + store_codes + ["AFTERSCHOOL"])
-            sub.append(s)
-            tot.append(s + st + af + ot)
-            key = cls[:3]
-            if key in expected_bill and s != expected_bill[key]:
-                raise SystemExit(f"{cls}: school fees {s} do not match the printed bill {expected_bill[key]}")
-        body.append('<tr class="total"><th scope="row">School fees only (admission form, tuition, PTA, exams, report card, practicals)</th>' + "".join(f'<td class="num"><strong>{naira(x)}</strong></td>' for x in sub) + "</tr>")
-        body.append('<tr class="total"><th scope="row">Total if every item is taken</th>' + "".join(f'<td class="num"><strong>{naira(x)}</strong></td>' for x in tot) + "</tr>")
+        for col in labels:
+            if not any(r.get(col) for _, r in group):
+                continue
+            cells = "".join(f'<td class="num">{naira(r[col]) if r.get(col) else "–"}</td>' for _, r in group)
+            body.append(f'<tr><th scope="row">{esc(labels[col])}</th>{cells}</tr>')
+        subs = [sum(r[c] for c in school_fee_cols) for _, r in group]
+        tots = [sum(r.values()) for _, r in group]
+        body.append('<tr class="total"><th scope="row">School fees only (admission form, tuition, PTA and exams, report card, practicals)</th>' + "".join(f'<td class="num"><strong>{naira(x)}</strong></td>' for x in subs) + "</tr>")
+        body.append('<tr class="total"><th scope="row">Total if every item is taken</th>' + "".join(f'<td class="num"><strong>{naira(x)}</strong></td>' for x in tots) + "</tr>")
         sid = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()).strip("-")
         out.append(f'<h2 id="{sid}">{esc(name)}</h2>'
                    f'<div class="table-wrap" role="region" aria-label="Fees for {esc(name)}" tabindex="0"><table class="table doc-table doc-fees">'
                    f'<caption class="sr-only">Fees for {esc(name)}, First Term 2026/2027</caption>'
                    f'<thead><tr><th scope="col">Item</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+    missing = [c for c, _ in classes if c not in covered]
+    if missing:
+        raise SystemExit(f"classes not placed in any fee section: {missing}")
     out.append('<h2>Notes</h2><ul>'
                '<li>These fees are for the First Term of the 2026/2027 session and are subject to review by management.</li>'
+               '<li><strong>At least 50% of the fees must be paid by the first week of resumption.</strong></li>'
                '<li>Uniform, hoody, sportswear, textbooks, notebooks and stationery are bought separately at the school store. The afterschool programme is optional.</li>'
                '<li>External examination fees (BECE, WAEC, NECO, Common Entrance), where they apply, are communicated separately.</li>'
-               '<li>For how and when to pay, and for the school&rsquo;s payment details, please ask the school office or use the Fees &amp; Accounts portal. We do not publish bank details on this website.</li>'
+               '<li>For how to pay, and for the school&rsquo;s payment details, please ask the school office or use the Fees &amp; Accounts portal. We do not publish bank details on this website.</li>'
                '</ul>')
     return "\n".join(out)
 
