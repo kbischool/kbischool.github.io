@@ -20,7 +20,7 @@
     "firebase-tools": "^15.37.0",
     "jsdom": "^25.0.1",
     "vite": "^5.4.0",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20"
