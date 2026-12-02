@@ -502,3 +502,6 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .doc-table td,.doc-table td:first-child{display:table-cell;text-align:left;padding:.85rem 1rem;border-bottom:var(--border)}
 .doc-table td.num{text-align:right}
 .doc-table tbody tr:last-child td,.doc-table tbody tr:last-child th{border-bottom:0}
+
+/* leadership photos */
+.avatar--photo{width:4.5rem;height:4.5rem;object-fit:cover;background:var(--ink);border:2px solid var(--brand-bright)}
