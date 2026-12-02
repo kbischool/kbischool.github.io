@@ -15,7 +15,7 @@
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource-variable/sora": "^5.2.0",
-    "@firebase/rules-unit-testing": "^4.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "eslint": "^9.0.0",
     "firebase-tools": "^15.37.0",
     "jsdom": "^25.0.1",
