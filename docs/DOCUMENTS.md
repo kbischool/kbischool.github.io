@@ -12,7 +12,7 @@ Only documents meant for prospective parents, parents and pupils are published: 
 2. Run `python3 tools/documents/convert.py <folder containing docs_a and docs_b>` (needs python-docx, python-pptx, openpyxl and LibreOffice).
 3. Commit the changes in `src/documents/`. The site build only reads those generated files.
 
-To add a document, add it to `catalog.py` first. The fee page is generated from `Class_Invoices_2026-2027.xlsx`, and the script stops if the school-fee subtotals no longer match the printed bills.
+To add a document, add it to `catalog.py` first. The fee page is generated from `Invoice_Fee_Breakdown_2026-2027.xlsx`, and the script stops if the workbook layout changes.
 
 ## How it is built
 `scripts/build.mjs` turns `src/documents/catalog.json` into the library page and one page per document, and copies the files to `documents/files/`. These files are not pre-cached by the service worker, so installing the site stays light.

@@ -34,7 +34,7 @@ Enquiry forms use FormSubmit. See the "enquiry forms" section in [DEPLOYMENT.md]
 
 No campus photographs are in the repository. The Facilities page uses line icons until real photos are added (see [CUSTOMIZING.md](CUSTOMIZING.md)). Photos should be under 200 KB each, in `.webp` or `.jpg`.
 
-## Open points after the move to kbischools.com.ng
-- The old SchoolsFocus site (result checker, LMS, CBT) is no longer linked. Results and e-learning now point to the KBI Portal. There is no replacement for computer-based testing yet; the ICT and Academics pages still describe CBT, so reword or remove those lines once the school decides.
-- The fee schedule is built from the class invoices. Five textbook prices (Nursery 2, Primary 1 to 4) are ₦480 lower on the invoices than on the printed Primary bill. Confirm which is right, correct the source file and re-run `tools/documents/convert.py`.
-- The invoices say at least 50% before resumption; the printed bill says 100%. The public fee page leaves the rule out until the school decides.
+## Decisions after the move to kbischools.com.ng
+- The old SchoolsFocus site (result checker, LMS) is no longer linked. Results and e-learning point to the KBI Portal. The school runs its own computer-based tests, so the CBT wording on the ICT and Academics pages stays; there is no online CBT link.
+- The public fee page is built from the school's accurate invoice breakdown (`Invoice_Fee_Breakdown_2026-2027.xlsx`). At least 50% of fees must be paid by the first week of resumption. Bank details are not published.
+- Crèche school fees are ₦30,000 in that workbook (PTA/exam ₦2,000, no report card fee); the other classes match the printed bills.
