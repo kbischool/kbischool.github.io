@@ -46,7 +46,7 @@ export function authView(kind) {
 }
 
 /** Other KBI services, one tap from the sign-in page. */
-const SERVICES = [["Fees & Accounts", "Pay and track school fees", "https://school-fee-portal-4f0e6.web.app/"]];
+const SERVICES = [["Fees & Accounts", "Pay and track school fees", "https://fees.kbischools.com.ng/"]];
 const servicesBlock = () => h("div", { class: "services" }, h("h2", {}, "Other KBI services"),
   SERVICES.map(([t, d, u]) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, t, h("span", {}, d))), h("a", { href: "../documents.html" }, "Documents & forms", h("span", {}, "Prospectus, forms and policies")), h("a", { href: "../" }, "KBI Schools website", h("span", {}, "Back to the main site")));
 
