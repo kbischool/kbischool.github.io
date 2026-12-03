@@ -522,3 +522,23 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 /* form fallback buttons */
 .status-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
 .contact-list .card,.contact-list a{overflow-wrap:anywhere;min-width:0}
+
+/* home page: the two portals, front and centre */
+.hero-portals{display:grid;gap:var(--space-3);margin-top:var(--space-5)}
+.portal-card{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;border-radius:var(--radius-m);text-decoration:none;box-shadow:var(--shadow-m);border:2px solid transparent;transition:transform var(--dur) var(--ease,ease),box-shadow var(--dur)}
+.portal-card:hover{text-decoration:none}
+@media (hover:hover){.portal-card:hover{transform:translateY(-3px)}}
+.portal-icon{display:grid;place-items:center;flex:none;width:2.9rem;height:2.9rem;border-radius:50%;background:rgba(255,255,255,.55)}
+.portal-icon .icon{width:1.4rem;height:1.4rem}
+.portal-text{display:flex;flex-direction:column;gap:.15rem;min-width:0;margin-right:auto}
+.portal-text strong{font:800 var(--step-1)/1.15 var(--font-display)}
+.portal-text span{font-size:var(--step--1)}
+.portal-go{flex:none;width:1.25rem;height:1.25rem}
+.portal-card--kbi{background:var(--brand-bright);color:var(--ink)}
+.portal-card--kbi .portal-icon{background:rgba(255,255,255,.55)}
+.portal-card--kbi .portal-text span{color:var(--ink);opacity:.8}
+.portal-card--fees{background:var(--ink);color:#fff;border-color:var(--brand-bright)}
+.portal-card--fees .portal-icon{background:var(--brand-bright);color:var(--ink)}
+.portal-card--fees .portal-text span{color:#dbe7f3}
+@media (min-width:36rem){.hero-portals{grid-template-columns:1fr 1fr}}
+@media (min-width:36rem) and (max-width:63.99rem){.portal-text span{display:none}}
