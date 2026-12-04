@@ -3,7 +3,7 @@ import { db, auth } from "./firebase.js";
 import { state, effectiveSchoolId } from "./store.js";
 import { classKey } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
-import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects } from "./structure.js";
+import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, FieldPath, deleteField,
 } from "firebase/firestore";
@@ -80,9 +80,24 @@ export async function saveSchool(patch) {
   await updateDoc(ref(sp()), patch); state.school = { ...state.school, ...patch };
   if ((patch.structure || patch.branding || patch.name) && state.school.status === "verified") {
     const pub = {}; if (patch.name) pub.name = patch.name; if (patch.structure) pub.structure = patch.structure; if (patch.branding) pub.branding = { logo: patch.branding.logo || "", stateLogo: patch.branding.stateLogo || "" };
-    await updateDoc(ref(`publicSchools/${effectiveSchoolId()}`), pub).catch(() => {});
+    try { await updateDoc(ref(`publicSchools/${effectiveSchoolId()}`), pub); }
+    catch { if (patch.structure) throw new Error("Saved, but the class list shown to new teachers could not be updated. Check your connection and press Save again."); }
   }
   await audit("school_settings", sp(), Object.keys(patch));
+}
+
+/**
+ * Sign-up pages read a public copy of the class list (classes, arms, subjects). If that copy ever falls behind the school's own record,
+ * new teachers see old classes (for example SS1 with no Science, Arts or Commercial arms). Called when an admin or the owner opens the portal.
+ * Returns true when it had to bring the copy up to date.
+ */
+export async function syncPublicDirectory(school) {
+  if (!school?.id || school.status !== "verified") return false;
+  const pubRef = ref(`publicSchools/${school.id}`); const snap = await getDoc(pubRef);
+  if (!snap.exists()) return false;
+  const want = school.structure || DEFAULT_STRUCTURE;
+  if (sameStructure(snap.data().structure, want)) return false;
+  await updateDoc(pubRef, { structure: want }); return true;
 }
 
 // ---- students ----
