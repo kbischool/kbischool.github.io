@@ -9,6 +9,14 @@ describe("subjects by level", () => {
     expect(subjectsForClass(structure, "JSS3")).not.toContain("Biology");
     expect(levelOf("JSS1")).toBe("JSS"); expect(levelOf("SS3")).toBe("SS");
   });
+  it("teaches History in JSS only, not in senior secondary", () => {
+    expect(subjectsForClass(structure, "JSS1")).toContain("History");
+    expect(subjectsForClass(structure, "SS2")).not.toContain("History");
+    expect(classesForSubject(structure, "History").map((c) => c.name)).toEqual(["JSS1", "JSS3"]);
+    const old = { classes: structure.classes, subjects: ["Mathematics", "History"] };
+    expect(subjectsByLevel(old).SS).not.toContain("History");
+    expect(subjectsByLevel(old).JSS).toContain("History");
+  });
   it("offers a subject only in classes where it is taught", () => {
     expect(classesForSubject(structure, "Basic Science").map((c) => c.name)).toEqual(["JSS1", "JSS3"]);
     expect(classesForSubject(structure, "Biology").map((c) => c.name)).toEqual(["SS2"]);
