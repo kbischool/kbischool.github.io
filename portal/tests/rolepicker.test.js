@@ -7,16 +7,16 @@ it("picks exact pairs", () => {
   document.body.append(rp.el);
   const det = (n) => [...rp.el.querySelectorAll("details")].find((d) => d.dataset.name === n.toLowerCase());
   expect(det("Biology").querySelectorAll(".cls-row").length).toBe(1);        // SS only
-  expect(det("Basic Science").querySelectorAll(".cls-row").length).toBe(1);  // JSS only
+  expect(det("Basic Science and Technology").querySelectorAll(".cls-row").length).toBe(1);  // JSS only
   expect(det("Mathematics").querySelectorAll(".cls-row").length).toBe(2);
-  // Basic Science for all JSS3 arms
-  det("Basic Science").querySelector(".cls-row input").click();
+  // Basic Science and Technology for all JSS3 arms
+  det("Basic Science and Technology").querySelector(".cls-row input").click();
   // Mathematics for all SS2 arms (second class row, "All" box)
   det("Mathematics").querySelectorAll(".cls-row")[1].querySelector("input").click();
   const sel = rp.el.querySelector("select"); sel.value = "SS2|Science"; 
   const r = rp.get();
   expect(r.classTeacher).toEqual({ class: "SS2", arm: "Science" });
-  expect(r.assignments.map((a) => `${a.subject} ${a.class}${a.arm}`).sort()).toEqual(["Basic Science JSS3A", "Basic Science JSS3B", "Mathematics SS2Arts", "Mathematics SS2Science"]);
+  expect(r.assignments.map((a) => `${a.subject} ${a.class}${a.arm}`).sort()).toEqual(["Basic Science and Technology JSS3A", "Basic Science and Technology JSS3B", "Mathematics SS2Arts", "Mathematics SS2Science"]);
 });
 it("pre-fills an existing teacher exactly", () => {
   const structure = { classes: ["JSS3", "SS2"].map((name) => ({ name, arms: ["A"] })) };

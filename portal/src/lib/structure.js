@@ -4,10 +4,10 @@
  * Schools saved before this change only have a flat `subjects` list; it is split with the rules below.
  */
 export const DEFAULT_SUBJECTS_BY_LEVEL = {
-  JSS: ["English Studies", "Mathematics", "Basic Science", "Basic Technology", "Social Studies", "History", "Civic Education", "Computer Studies", "Agricultural Science", "Business Studies", "Home Economics", "Christian Religious Studies", "Islamic Religious Studies", "Physical and Health Education", "Cultural and Creative Arts", "Yoruba", "Igbo", "Hausa", "French"],
+  JSS: ["English Studies", "Mathematics", "Basic Science and Technology", "Social Studies", "History", "Civic Education", "Computer Studies", "Religion and National Values", "Prevocational Studies", "Music", "Agricultural Science", "Business Studies", "Home Economics", "Christian Religious Studies", "Islamic Religious Studies", "Physical and Health Education", "Cultural and Creative Arts", "Yoruba", "Igbo", "Hausa", "French"],
   SS: ["English Language", "Mathematics", "Further Mathematics", "Biology", "Chemistry", "Physics", "Agricultural Science", "Economics", "Government", "Literature in English", "Geography", "Accounting", "Commerce", "Civic Education", "Computer Studies", "Christian Religious Studies", "Islamic Religious Studies", "Physical and Health Education", "Yoruba", "Igbo", "Hausa", "French"],
 };
-const JSS_ONLY = new Set(["English Studies", "Basic Science", "Basic Technology", "Social Studies", "History", "Business Studies", "Home Economics", "Cultural and Creative Arts"]);
+const JSS_ONLY = new Set(["English Studies", "Basic Science", "Basic Technology", "Basic Science and Technology", "Religion and National Values", "Prevocational Studies", "Music", "Social Studies", "History", "Business Studies", "Home Economics", "Cultural and Creative Arts"]);
 const SS_ONLY = new Set(["Further Mathematics", "Biology", "Chemistry", "Physics", "Economics", "Government", "Literature in English", "Geography", "Accounting", "Commerce", "Financial Accounting"]);
 
 /** The arms of a class. A class with no arms is one unnamed stream, written as an empty arm. */
