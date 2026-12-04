@@ -4,7 +4,7 @@ import { configured, auth } from "./lib/firebase.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { state, roleOf } from "./lib/store.js";
 import { APP_NAME } from "./lib/config.js";
-import { loadProfile, loadSchool, tryBootstrapOwner, ownerSchools } from "./lib/data.js";
+import { loadProfile, loadSchool, tryBootstrapOwner, ownerSchools, syncPublicDirectory } from "./lib/data.js";
 import { authView, forgotView, verifyView, emailActionView, waitingView, onboardingView } from "./views/auth.js";
 import { overviewView, teachersView, setupView } from "./views/admin.js";
 import { studentsView, stopStudents } from "./views/students.js";
@@ -82,6 +82,7 @@ async function boot() {
       if (p.role === "teacher" && p.status !== "active") { setBare(true); return mount(view, waitingView(p.status === "rejected" ? "rejected" : "pending")); }
       if ((p.role === "admin" || p.role === "teacher") && p.schoolId) state.school = await loadSchool(p.schoolId);
       if (state.isOwner) { const [sc] = await ownerSchools(); if (sc) { state.schoolId = sc.id; state.school = sc; } }
+      if (state.school && (p.role === "admin" || state.isOwner)) syncPublicDirectory(state.school).catch(() => {});
       if (p.role === "teacher" && state.school?.status === "pending") state.school.banner = true;
     } catch (e) { setBare(true); return mount(view, empty("Cannot load your account", e?.message || "Check your connection and try again.")); }
     setBare(false); buildNav(); if (!location.hash || /^#\/(login|register|forgot)/.test(location.hash)) location.hash = navItems(navRole())[0][0]; route();
