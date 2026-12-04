@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { subjectsForClass, classesForSubject, subjectsByLevel, allSubjects, levelOf, DEFAULT_SUBJECTS_BY_LEVEL } from "../src/lib/structure.js";
+import { subjectsForClass, classesForSubject, subjectsByLevel, allSubjects, levelOf, sameStructure, DEFAULT_SUBJECTS_BY_LEVEL } from "../src/lib/structure.js";
 const structure = { classes: ["JSS1", "JSS3", "SS2"].map((name) => ({ name, arms: ["A", "B"] })) };
 describe("subjects by level", () => {
   it("separates JSS and SS subjects", () => {
@@ -32,5 +32,14 @@ describe("subjects by level", () => {
     const own = { classes: structure.classes, subjectsByLevel: { JSS: ["Basic Science"], SS: ["Mathematics"] } };
     expect(subjectsForClass(own, "JSS1")).toEqual(["Basic Science"]); expect(allSubjects(own)).toEqual(["Basic Science", "Mathematics"]);
     expect(DEFAULT_SUBJECTS_BY_LEVEL.JSS.length).toBeGreaterThan(10);
+  });
+});
+describe("public class list sync", () => {
+  const withArms = { classes: [{ name: "SS1", arms: ["Science", "Arts", "Commercial"] }] };
+  it("spots a public copy that is missing the arms", () => {
+    expect(sameStructure({ classes: [{ name: "SS1", arms: [] }] }, withArms)).toBe(false);
+  });
+  it("ignores key order", () => {
+    expect(sameStructure({ classes: [{ arms: ["Science", "Arts", "Commercial"], name: "SS1" }] }, withArms)).toBe(true);
   });
 });
