@@ -6,6 +6,7 @@ import { registerTeacher, registerParent, registerStudent, publicSchools, DEFAUL
 import { validPhone } from "../lib/dates.js";
 import { dateSelect } from "../lib/datepick.js";
 import { APP_NAME, SINGLE_SCHOOL, SCHOOL_NAME } from "../lib/config.js";
+import { PASSWORD_RULES, checkPassword, passwordOk, SIGNUP_ROLES, saveSignupRole, readSignupRole, clearSignupRole } from "../lib/password.js";
 
 const CONSENT_VERSION = "draft-1";
 const card = (...k) => h("div", { class: "card authcard" }, h("div", { class: "auth-brand" }, h("img", { src: `${import.meta.env.BASE_URL}assets/icons/logo.webp`, width: 40, height: 42, alt: "" }), h("span", {}, APP_NAME)), ...k);
@@ -19,30 +20,84 @@ async function sendVerification(user) {
 const consentBox = () => h("label", { class: "chk consent" }, h("input", { type: "checkbox", id: "consent" }),
   h("span", {}, "I have read the ", h("a", { href: "../privacy.html", target: "_blank", rel: "noopener" }, "privacy notice (draft)"), " and agree that the school may process this information to run the service, in line with the Nigeria Data Protection Act 2023."));
 
+/** Password box with a Show / Hide button, so people on a phone can see what they typed. */
+function passwordBox(props) {
+  const i = input({ type: "password", ...props });
+  const t = h("button", { class: "pw-toggle", type: "button", "aria-label": "Show password", "aria-pressed": "false", onclick: () => {
+    const show = i.type === "password"; i.type = show ? "text" : "password"; t.textContent = show ? "Hide" : "Show";
+    t.setAttribute("aria-pressed", String(show)); t.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  } }, "Show");
+  const el = h("div", { class: "pw-wrap" }, i, t); el.focusId = props.id; return { input: i, el };
+}
+const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/** Log in and Create account sit side by side on a computer, and as two tabs on a phone. */
 export function authView(kind) {
-  const isLogin = kind === "login";
-  const email = input({ id: "em", type: "email", autocomplete: "email", required: true, inputmode: "email" });
-  const pw = input({ id: "pw", type: "password", autocomplete: isLogin ? "current-password" : "new-password", required: true });
-  const out = h("p", { role: "alert", hidden: true });
-  const go = h("button", { class: "btn btn-primary btn-block", type: "submit" }, isLogin ? "Log in" : "Create account");
-  const form = h("form", { novalidate: true, onsubmit: async (e) => {
-    e.preventDefault(); msg(out, "");
-    if (!email.value.trim() || !pw.value) return msg(out, "Enter your email and password.");
-    if (!isLogin && pw.value.length < 8) return msg(out, "Choose a password with at least 8 characters.");
-    busy(go, true, "");
-    try {
-      if (isLogin) await signInWithEmailAndPassword(auth, email.value.trim(), pw.value);
-      else { const c = await createUserWithEmailAndPassword(auth, email.value.trim(), pw.value); await sendVerification(c.user); }
-    } catch (err) { msg(out, friendlyAuthError(err)); busy(go, false, ""); go.textContent = isLogin ? "Log in" : "Create account"; }
-  } }, field("Email", email), field("Password", pw, isLogin ? null : "At least 8 characters."), out, go);
-  const google = h("button", { class: "btn btn-block", type: "button", onclick: async () => {
-    msg(out, ""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { msg(out, friendlyAuthError(err)); }
-  } }, "Continue with Google");
-  return card(h("h1", {}, isLogin ? "Log in" : "Create your account"),
-    h("p", { class: "muted" }, isLogin ? `Sign in to the ${SCHOOL_NAME} portal.` : "Create an account with your email. Next you choose whether you are a parent, a student or a teacher."),
-    form, h("div", { class: "or" }, "or"), google,
-    h("p", { class: "links" }, isLogin ? [h("a", { href: "#/forgot" }, "Forgot password?"), " · ", h("a", { href: "#/register" }, "Create an account")] : [h("a", { href: "#/login" }, "I already have an account")]),
-    isLogin ? servicesBlock() : null);
+  let view = kind === "register" ? "register" : "login";
+
+  // ---- Log in
+  const lEmail = input({ id: "em", type: "email", autocomplete: "email", required: true, inputmode: "email" });
+  const lPw = passwordBox({ id: "pw", autocomplete: "current-password", required: true });
+  const lOut = h("p", { role: "alert", hidden: true });
+  const lGo = h("button", { class: "btn btn-primary btn-block", type: "submit" }, "Log in");
+  const loginForm = h("form", { novalidate: true, onsubmit: async (e) => {
+    e.preventDefault(); msg(lOut, "");
+    if (!lEmail.value.trim() || !lPw.input.value) return msg(lOut, "Enter your email and password.");
+    busy(lGo, true, "");
+    try { await signInWithEmailAndPassword(auth, lEmail.value.trim(), lPw.input.value); }
+    catch (err) { msg(lOut, friendlyAuthError(err)); busy(lGo, false, ""); lGo.textContent = "Log in"; }
+  } }, field("Email", lEmail, null, { required: true }), field("Password", lPw.el, null, { required: true }), lOut, lGo);
+  const lGoogle = h("button", { class: "btn btn-block", type: "button", onclick: async () => { msg(lOut, ""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { msg(lOut, friendlyAuthError(err)); } } }, "Continue with Google");
+  const loginPanel = h("section", { class: "auth-panel auth-login", "aria-labelledby": "h-login" },
+    h("p", { class: "eyebrow" }, "Already registered?"), h("h1", { id: "h-login" }, "Log in"), h("p", { class: "muted" }, `Sign in to the ${SCHOOL_NAME} portal.`),
+    loginForm, h("div", { class: "or" }, "or"), lGoogle, h("p", { class: "links" }, h("a", { href: "#/forgot" }, "Forgot your password?")));
+
+  // ---- Create account
+  let role = null;
+  const cOut = h("p", { role: "alert", hidden: true });
+  const roleCards = SIGNUP_ROLES.map((r) => h("label", { class: "role-card" },
+    h("input", { type: "radio", name: "role", value: r.id, onchange: () => { role = r.id; msg(cOut, ""); } }),
+    h("span", { class: "role-body" }, h("strong", {}, r.title), h("span", {}, r.text))));
+  const cEmail = input({ id: "cem", type: "email", autocomplete: "email", required: true, inputmode: "email", placeholder: "you@example.com" });
+  const cPw = passwordBox({ id: "cpw", autocomplete: "new-password", required: true, placeholder: "Choose a password" });
+  const cPw2 = passwordBox({ id: "cpw2", autocomplete: "new-password", required: true, placeholder: "Type it again" });
+  const ruleItems = PASSWORD_RULES.map((r) => h("li", { "data-ok": "false" }, r.label));
+  const showRules = () => checkPassword(cPw.input.value).forEach((r, i) => ruleItems[i].setAttribute("data-ok", String(r.ok)));
+  cPw.input.addEventListener("input", showRules);
+  const cGo = h("button", { class: "btn btn-primary btn-block", type: "submit" }, "Create account");
+  const needRole = () => { if (role) return true; msg(cOut, "Step 1: choose whether you are a parent, a student or staff."); return false; };
+  const createForm = h("form", { novalidate: true, onsubmit: async (e) => {
+    e.preventDefault(); msg(cOut, "");
+    if (!needRole()) return;
+    if (!validEmail(cEmail.value.trim())) return msg(cOut, "Enter a valid email address.");
+    if (!passwordOk(cPw.input.value)) return msg(cOut, "Your password does not meet all the rules listed under the password box.");
+    if (cPw.input.value !== cPw2.input.value) return msg(cOut, "The two passwords do not match.");
+    busy(cGo, true, ""); saveSignupRole(role);
+    try { const c = await createUserWithEmailAndPassword(auth, cEmail.value.trim(), cPw.input.value); await sendVerification(c.user); }
+    catch (err) { msg(cOut, friendlyAuthError(err)); busy(cGo, false, ""); cGo.textContent = "Create account"; }
+  } },
+    h("fieldset", { class: "step" }, h("legend", {}, h("span", { class: "sec-n" }, "1"), "I am a\u2026"), h("div", { class: "role-cards" }, roleCards)),
+    h("div", { class: "step" }, h("div", { class: "step-h" }, h("span", { class: "sec-n" }, "2"), h("strong", {}, "Your sign-in details")),
+      field("Email", cEmail, "Use an email you can open now. We send a confirmation link to it.", { required: true }),
+      field("Password", cPw.el, null, { required: true }),
+      h("ul", { class: "pw-rules", "aria-label": "Password rules" }, ruleItems),
+      field("Confirm password", cPw2.el, null, { required: true })),
+    h("div", { class: "step step-next" }, h("div", { class: "step-h" }, h("span", { class: "sec-n" }, "3"), h("strong", {}, "Confirm your email, then finish registering")),
+      h("p", { class: "hint" }, "After you press the button we email you a link. Open it, then come back here to fill in your details.")),
+    cOut, cGo);
+  const cGoogle = h("button", { class: "btn btn-block", type: "button", onclick: async () => { msg(cOut, ""); if (!needRole()) return; saveSignupRole(role); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { msg(cOut, friendlyAuthError(err)); } } }, "Sign up with Google");
+  const createPanel = h("section", { class: "auth-panel auth-create", "aria-labelledby": "h-create" },
+    h("p", { class: "eyebrow" }, "New here?"), h("h1", { id: "h-create" }, "Create an account"), h("p", { class: "muted" }, "Takes about two minutes."),
+    createForm, h("div", { class: "or" }, "or"), cGoogle);
+
+  // ---- Frame: tabs (phone) + panels
+  const wrap = h("div", { class: "auth-wrap", "data-view": view });
+  const tabs = ["login", "register"].map((k) => h("button", { type: "button", role: "tab", class: "auth-tab", "aria-selected": String(view === k), onclick: () => {
+    view = k; wrap.dataset.view = k; tabs.forEach((t, i) => t.setAttribute("aria-selected", String(["login", "register"][i] === k)));
+    try { window.history.replaceState(null, "", `#/${k}`); } catch { /* the hash is only a bookmark */ }
+  } }, k === "login" ? "Log in" : "Create account"));
+  wrap.append(h("div", { class: "auth-tabs", role: "tablist", "aria-label": "Log in or create an account" }, tabs), h("div", { class: "auth-grid" }, loginPanel, createPanel));
+  const c = card(wrap, servicesBlock()); c.classList.add("authwide"); return c;
 }
 
 /** Other KBI services, one tap from the sign-in page. */
@@ -102,15 +157,18 @@ export function waitingView(kind, user) {
 
 /** After verification, before a profile exists: choose a role and complete it. */
 export function onboardingView(user, onDone) {
-  const host = h("div", {});   const pick = () => mount(host, card(h("h1", {}, "Who are you?"),
+  const host = h("div", {});   const pick = () => { clearSignupRole(); mount(host, card(h("h1", {}, "Who are you?"),
     h("div", { class: "stack" },
       h("button", { class: "btn btn-primary", type: "button", onclick: () => parentForm("parent") }, "I am a parent"),
       h("button", { class: "btn btn-primary", type: "button", onclick: () => parentForm("student") }, "I am a student"),
       h("button", { class: "btn", type: "button", onclick: () => teacherForm() }, `I am a teacher at ${SCHOOL_NAME}`),
-      h("button", { class: "btn btn-quiet", type: "button", onclick: () => signOut(auth) }, "Log out"))));
+      h("button", { class: "btn btn-quiet", type: "button", onclick: () => signOut(auth) }, "Log out")))); };
+  /** A numbered block of a long form, so people can see what is asked and in what order. */
+  const section = (n, title, hint, ...kids) => h("section", { class: "form-section" }, h("header", {}, h("span", { class: "sec-n" }, n), h("div", {}, h("h2", {}, title), hint ? h("p", { class: "hint" }, hint) : null)), ...kids);
+  const formCard = (title, intro, ...kids) => { const c = card(h("p", { class: "eyebrow" }, "Step 3 of 3: finish registering"), h("h1", {}, title), h("p", { class: "muted" }, intro), h("p", { class: "req-note" }, "Fields marked ", h("span", { class: "req" }, "*"), " are required."), ...kids); c.classList.add("formcard"); return c; };
   const personal = (nameHint = "Surname first, e.g. ADEBAYO Temitope") => {
     const name = input({ id: "pn", placeholder: nameHint, autocomplete: "name" }); const phone = input({ id: "pp", type: "tel", placeholder: "08031234567 or +2348031234567", autocomplete: "tel" }); const dob = dateSelect({ id: "pd", label: "Date of birth", from: new Date().getFullYear() - 80, to: new Date().getFullYear() - 16 });
-    return { name, phone, dob, el: [field("Full name (surname first)", name), field("Phone number", phone), field("Date of birth", dob)] };
+    return { name, phone, dob, el: [field("Full name (surname first)", name, "Surname first, as it appears on your records.", { required: true }), field("Phone number", phone, "A number the school can reach you on.", { required: true }), field("Date of birth", dob, null, { required: true })] };
   };
   const checkPersonal = (p, out) => {
     if (!p.name.value.trim()) return msg(out, "Enter your full name."), null;
@@ -128,25 +186,27 @@ export function onboardingView(user, onDone) {
     if (!chosen) return mount(host, card(h("h1", {}, "Not ready yet"), h("p", { class: "muted" }, `${SCHOOL_NAME} has not been set up on the portal yet. Please try again later or contact the school office.`), back));
     const picker = rolePicker(chosen.structure || DEFAULT_STRUCTURE);
     const p = personal(); const go = h("button", { class: "btn btn-primary", type: "submit" }, "Send request");
-    mount(host, card(h("h1", {}, "Join as a teacher"), h("form", { novalidate: true, onsubmit: async (e) => {
+    mount(host, formCard("Join as staff", `Your request goes to the school admin at ${SCHOOL_NAME}. You see school data once they approve you.`, h("form", { novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); msg(out, "");
       const r = picker.get(); if (!r.classTeacher && !r.assignments.length) return msg(out, "Choose a class you are class teacher for, or subjects and classes you teach.");
       const a = checkPersonal(p, out); if (!a) return;
       busy(go, true, "Send request");
-      try { await registerTeacher({ user, teacher: a, schoolId: chosen.id, requested: { classTeacher: r.classTeacher, assignments: r.assignments }, consent: consent() }); onDone(); }
+      try { await registerTeacher({ user, teacher: a, schoolId: chosen.id, requested: { classTeacher: r.classTeacher, assignments: r.assignments }, consent: consent() }); clearSignupRole(); onDone(); }
       catch (err) { msg(out, friendlyAuthError(err)); busy(go, false, "Send request"); }
-    } }, h("p", { class: "muted" }, `Your request goes to the school admin at ${SCHOOL_NAME}. You see school data once they approve you.`), h("h2", {}, "Your roles"), picker.el, h("h2", {}, "Your details"), p.el, consentBox(), out, h("div", { class: "stack" }, go, back))));
+    } }, section("1", "Your details", "So the admin knows who is asking.", p.el), section("2", "What you do at school", "Choose the class you look after and the subjects you teach. The admin can change this when approving you.", picker.el), section("3", "Consent", null, consentBox()), out, h("div", { class: "stack" }, go, back))));
   }
 
   function parentForm(role = "parent") {
     const isStudent = role === "student";
     const out = h("p", { role: "alert", hidden: true }); const name = input({ id: "pn", autocomplete: "name" }); const phone = input({ id: "pp", type: "tel" });
     const go = h("button", { class: "btn btn-primary", type: "submit" }, "Continue");
-    mount(host, card(h("h1", {}, isStudent ? "Student" : "Parent"), h("p", { class: "muted" }, isStudent ? "You will link your own record with your admission number and the access code from the school on the next screen." : "You will link your child with the school's access code on the next screen."),
+    mount(host, formCard(isStudent ? "Join as a student" : "Join as a parent", isStudent ? "On the next screen you link your own record with your admission number and the access code from the school." : "On the next screen you link your child with the access code from the school.",
       h("form", { novalidate: true, onsubmit: async (e) => {
         e.preventDefault(); if (!name.value.trim()) return msg(out, "Enter your name."); if (!document.getElementById("consent").checked) return msg(out, "Please tick the consent box to continue.");
-        busy(go, true, "Continue"); try { await (isStudent ? registerStudent : registerParent)({ user, name: name.value.trim(), phone: phone.value.replace(/[\s-]/g, ""), consent: consent() }); onDone(); } catch (err) { msg(out, friendlyAuthError(err)); busy(go, false, "Continue"); }
-      } }, field(isStudent ? "Your full name" : "Your name", name), field("Phone (optional)", phone), consentBox(), out, h("div", { class: "stack" }, go, back))));
+        busy(go, true, "Continue"); try { await (isStudent ? registerStudent : registerParent)({ user, name: name.value.trim(), phone: phone.value.replace(/[\s-]/g, ""), consent: consent() }); clearSignupRole(); onDone(); } catch (err) { msg(out, friendlyAuthError(err)); busy(go, false, "Continue"); }
+      } }, section("1", "Your details", null, field(isStudent ? "Your full name" : "Your name", name, null, { required: true }), field("Phone", phone, "Optional. Used only if the school needs to reach you.", { optional: true })), section("2", "Consent", null, consentBox()), out, h("div", { class: "stack" }, go, back))));
   }
-  pick(); return host;
+  const chosenRole = readSignupRole();
+  if (chosenRole === "teacher") teacherForm(); else if (chosenRole === "parent" || chosenRole === "student") parentForm(chosenRole); else pick();
+  return host;
 }

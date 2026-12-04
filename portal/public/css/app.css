@@ -271,3 +271,72 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
   main,#view{max-width:84rem}
 }
 .chips button{font-family:var(--font-display);font-weight:600}.chips button[aria-selected=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+/* ---- Sign-in / create account: side by side, premium form look ---- */
+.authcard.authwide{max-width:60rem;padding:0;overflow:hidden}
+.auth-tabs{display:none}
+.auth-grid{display:grid}
+.auth-panel{padding:var(--space-6) var(--space-5)}
+.auth-panel h1{font-family:var(--font-display);font-size:var(--step-3);letter-spacing:-.02em;margin:0 0 var(--space-1)}
+.auth-login{background:var(--surface-2)}
+.auth-create{background:var(--surface)}
+.eyebrow{margin:0 0 var(--space-1);font:700 .75rem/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.authwide .services{margin:0;padding:var(--space-4) var(--space-5) var(--space-5);border-top:1px solid var(--border);background:var(--surface)}
+@media (min-width:52rem){
+  .auth-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .auth-login{border-right:1px solid var(--border)}
+  .authwide .services{grid-template-columns:repeat(3,1fr)}.authwide .services h2{grid-column:1/-1}
+}
+@media (max-width:51.99rem){
+  .authcard.authwide{margin:var(--space-3) 0}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);margin:var(--space-4) var(--space-4) 0;padding:var(--space-1);background:var(--surface-2);border-radius:var(--radius-pill)}
+  .auth-tab{min-height:46px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--text-muted);font:700 var(--step-0)/1 var(--font-display);cursor:pointer;transition:background var(--dur-1),color var(--dur-1)}
+  .auth-tab[aria-selected=true]{background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow-1)}
+  .auth-wrap[data-view=login] .auth-create,.auth-wrap[data-view=register] .auth-login{display:none}
+  .auth-panel{padding:var(--space-5) var(--space-4)}
+  .auth-login{background:var(--surface)}
+  .authwide .services{padding-inline:var(--space-4)}
+}
+
+/* role choice */
+.step{border:0;margin:var(--space-5) 0 0;padding:0;min-width:0}
+.step legend,.step-h{display:flex;align-items:center;gap:var(--space-3);padding:0;margin-bottom:var(--space-3);font:700 var(--step-0)/1.2 var(--font-display)}
+.sec-n{display:inline-grid;place-items:center;flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--primary);color:var(--on-primary);font:800 .85rem/1 var(--font-display)}
+.role-cards{display:grid;gap:var(--space-2);grid-template-columns:1fr}
+@media (min-width:36rem){.role-cards{grid-template-columns:repeat(3,1fr)}}
+.role-card{position:relative;display:flex;cursor:pointer}
+.role-card input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.role-body{display:flex;flex-direction:column;gap:var(--space-1);width:100%;padding:var(--space-3) var(--space-4);border:2px solid var(--border);border-radius:var(--radius-md);background:var(--surface);transition:border-color var(--dur-1),background var(--dur-1),box-shadow var(--dur-1)}
+.role-body strong{font:700 var(--step-0)/1.2 var(--font-display)}.role-body span{font-size:var(--step--1);color:var(--text-muted)}
+.role-card:hover .role-body{border-color:var(--border-strong)}
+.role-card input:checked+.role-body{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 4px var(--primary-soft)}
+.role-card input:checked+.role-body strong::after{content:" \2713";color:var(--primary)}
+.role-card input:focus-visible+.role-body{box-shadow:var(--focus)}
+
+/* password box and rules */
+.pw-wrap{position:relative}.pw-wrap input{padding-right:5rem}
+.pw-toggle{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);min-height:36px;padding:0 var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--primary);font:700 var(--step--1)/1 var(--font-body);cursor:pointer}
+.pw-rules{list-style:none;margin:calc(var(--space-2) * -1) 0 var(--space-3);padding:var(--space-3);display:grid;gap:var(--space-1);background:var(--surface-2);border-radius:var(--radius-sm);font-size:var(--step--1);color:var(--text-muted)}
+.pw-rules li::before{content:"\25CB";display:inline-block;width:1.4em;color:var(--text-muted)}
+.pw-rules li[data-ok=true]{color:var(--success)}.pw-rules li[data-ok=true]::before{content:"\2713";color:var(--success);font-weight:800}
+.step-next{padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--accent-soft)}.step-next .step-h{margin-bottom:var(--space-1)}.step-next .hint{margin:0;color:var(--text)}
+
+/* required / optional markers on every form */
+.field label .req,.req-note .req{color:var(--error);font-weight:800}.field label .opt{font-weight:400;color:var(--text-muted)}
+.field label{font-size:var(--step--1);letter-spacing:.01em}
+
+/* registration form (after the email is verified) */
+.authcard.formcard{max-width:42rem;padding:var(--space-6) var(--space-5)}
+.formcard h1{font-family:var(--font-display);font-size:var(--step-3);letter-spacing:-.02em;margin:0 0 var(--space-2)}
+.req-note{font-size:var(--step--1);color:var(--text-muted);margin:var(--space-2) 0 0}
+.form-section{margin-top:var(--space-5);padding:var(--space-4) var(--space-4) var(--space-2);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-1)}
+.form-section>header{display:flex;gap:var(--space-3);align-items:flex-start;margin-bottom:var(--space-2)}
+.form-section>header h2{margin:0;font:700 var(--step-1)/1.2 var(--font-display)}.form-section>header .hint{margin-top:var(--space-1)}
+.form-section .field:first-of-type{margin-top:var(--space-2)}
+.formcard .consent{padding:var(--space-3);border-radius:var(--radius-sm);background:var(--surface-2);margin:var(--space-2) 0 var(--space-3)}
+.formcard .stack{margin-top:var(--space-5)}
+@media (max-width:36rem){.authcard.formcard{padding:var(--space-5) var(--space-3)}.form-section{padding:var(--space-3) var(--space-3) var(--space-1)}}
+.authwide .auth-brand{padding:var(--space-4) var(--space-5) var(--space-3);margin:0;background:var(--surface)}
+.step-next+*{margin-top:var(--space-4)}.step-next{margin-bottom:var(--space-4)}
+.authwide .services a{flex-direction:column;gap:2px}
+@media (max-width:51.99rem){.authwide .auth-brand{padding:var(--space-3) var(--space-4) 0}}
