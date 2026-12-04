@@ -3,8 +3,8 @@ import { subjectsForClass, classesForSubject, subjectsByLevel, allSubjects, leve
 const structure = { classes: ["JSS1", "JSS3", "SS2"].map((name) => ({ name, arms: ["A", "B"] })) };
 describe("subjects by level", () => {
   it("separates JSS and SS subjects", () => {
-    expect(subjectsForClass(structure, "JSS3")).toContain("Basic Science");
-    expect(subjectsForClass(structure, "SS2")).not.toContain("Basic Science");
+    expect(subjectsForClass(structure, "JSS3")).toContain("Basic Science and Technology");
+    expect(subjectsForClass(structure, "SS2")).not.toContain("Basic Science and Technology");
     expect(subjectsForClass(structure, "SS2")).toContain("Biology");
     expect(subjectsForClass(structure, "JSS3")).not.toContain("Biology");
     expect(levelOf("JSS1")).toBe("JSS"); expect(levelOf("SS3")).toBe("SS");
@@ -18,7 +18,7 @@ describe("subjects by level", () => {
     expect(subjectsByLevel(old).JSS).toContain("History");
   });
   it("offers a subject only in classes where it is taught", () => {
-    expect(classesForSubject(structure, "Basic Science").map((c) => c.name)).toEqual(["JSS1", "JSS3"]);
+    expect(classesForSubject(structure, "Basic Science and Technology").map((c) => c.name)).toEqual(["JSS1", "JSS3"]);
     expect(classesForSubject(structure, "Biology").map((c) => c.name)).toEqual(["SS2"]);
     expect(classesForSubject(structure, "Mathematics").map((c) => c.name)).toEqual(["JSS1", "JSS3", "SS2"]);
   });
@@ -41,5 +41,13 @@ describe("public class list sync", () => {
   });
   it("ignores key order", () => {
     expect(sameStructure({ classes: [{ arms: ["Science", "Arts", "Commercial"], name: "SS1" }] }, withArms)).toBe(true);
+  });
+});
+describe("JSS default subjects (new curriculum)", () => {
+  it("lists the combined and new JSS subjects, JSS only", () => {
+    const jss = DEFAULT_SUBJECTS_BY_LEVEL.JSS;
+    ["Basic Science and Technology", "Religion and National Values", "Prevocational Studies", "History", "Music"].forEach((s) => expect(jss).toContain(s));
+    expect(jss).not.toContain("Basic Technology");
+    ["Basic Science and Technology", "Religion and National Values", "Prevocational Studies", "History", "Music"].forEach((s) => expect(subjectsForClass(structure, "SS2")).not.toContain(s));
   });
 });
