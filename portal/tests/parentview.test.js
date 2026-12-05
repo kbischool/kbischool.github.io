@@ -61,3 +61,19 @@ it("a student sees their own record read-only: no absence note form, no details 
   click(host, "Attendance"); await tick(80); expect(host.textContent).toContain("Attendance by week"); expect(host.textContent).not.toContain("Tell the teacher about an absence");
   click(host, "Report cards"); await tick(80); expect(host.querySelectorAll(".rc").length).toBe(2);
 });
+
+it("a brand-new parent or student account gets the link form opened once, with a line on where the code comes from", async () => {
+  const { state } = await import("../src/lib/store.js"); const { parentView } = await import("../src/views/parent.js");
+  document.querySelectorAll("dialog").forEach((d) => d.remove());
+  Object.assign(state, { isOwner: false, user: { uid: "fresh-parent" }, profile: { role: "parent", links: [] } });
+  const host = document.createElement("div"); document.body.append(host); await parentView(host); await tick(120);
+  const dlg = document.querySelector("dialog[open]"); expect(dlg).not.toBeNull();
+  expect(dlg.textContent).toContain("Link a child"); expect(dlg.textContent).toContain("Ask the school office");
+  expect(host.textContent).toContain("No child linked yet");
+  dlg.remove(); await parentView(host); await tick(120);                       // second visit in the same session: no pop-up again
+  expect(document.querySelector("dialog[open]")).toBeNull();
+  document.querySelectorAll("dialog").forEach((d) => d.remove());
+  Object.assign(state, { user: { uid: "fresh-student" }, profile: { role: "student", links: [] } });
+  await parentView(host, "student"); await tick(120);
+  expect(document.querySelector("dialog[open]").textContent).toContain("Link my record");
+});
