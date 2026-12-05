@@ -124,15 +124,19 @@ export async function scoresView(host) {
     const unranked = list.filter((r) => !ranked.includes(r));
     let pos = 0, last = null, shown = 0; const key = (r) => (year ? r.an.avg : r.x.t);
     const medal = (n) => (n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : "");
+    const podium = [];
     const rowsEl = ranked.map((r) => { shown++; if (key(r) !== last) { pos = shown; last = key(r); }
-      const g = grade(year ? r.an.avg : r.x.t, grades);
-      return h("tr", { class: pos <= 3 ? "top" : "" }, h("td", { class: "posc" }, medal(pos) || ord(pos)), h("th", { scope: "row" }, r.stu.n, r.stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
+      const g = grade(year ? r.an.avg : r.x.t, grades); if (pos <= 3 && podium.length < 6) podium.push({ pos, r, g });
+      return h("tr", { class: pos <= 3 ? "toprow" : "" }, h("td", { class: "posc" }, h("span", { class: `rank r${pos <= 3 ? pos : 0}` }, medal(pos) || ord(pos))), h("th", { scope: "row" }, r.stu.n, r.stu.r ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
         year ? [1, 2, 3].map((t2) => h("td", {}, r.an.t[t2] ? r.an.t[t2].t : "–")) : [r.x.a, r.x.b, r.x.c, r.x.ex].map((v) => h("td", {}, v)),
         h("td", { class: "totc" }, year ? r.an.avg : r.x.t), h("td", {}, h("span", { class: `gchip ${gcls(g)}` }, g))); });
     const head = year ? ["Position", "Student", "1st term", "2nd term", "3rd term", "Average", "Grade"] : ["Position", "Student", "1st CA", "2nd CA", "Open day", "Exam", "Total", "Grade"];
     const csv = () => downloadCsv(`${classLabel(cur.key)}_${cur.subject.replace(/\W+/g, "_")}_${year ? "year" : "term" + ui.term}.csv`, [head, ...ranked.map((r, i) => (year ? [i + 1, r.stu.n, ...[1, 2, 3].map((t2) => r.an.t[t2]?.t ?? ""), r.an.avg, grade(r.an.avg, grades)] : [i + 1, r.stu.n, r.x.a, r.x.b, r.x.c, r.x.ex, r.x.t, grade(r.x.t, grades)]))]);
     mount(body, h("div", { class: "toolbar" }, h("div", { class: "seg", role: "radiogroup", "aria-label": "View" }, h("button", { type: "button", role: "radio", "aria-checked": String(!year), onclick: () => { ui.view = "term"; resultsTab(); } }, "One term"), h("button", { type: "button", role: "radio", "aria-checked": String(year), onclick: () => { ui.view = "year"; resultsTab(); } }, "Whole year")), h("button", { class: "btn btn-sm", onclick: csv, disabled: !ranked.length }, "Export CSV")),
       year ? null : termTabs(resultsTab),
+      podium.length ? h("div", { class: "podium", role: "list", "aria-label": "Top of the class" }, podium.map(({ pos, r, g }) => h("div", { class: `pod p${pos}`, role: "listitem" },
+        h("span", { class: "pod-medal", "aria-hidden": "true" }, medal(pos)), h("strong", { class: "pod-name" }, r.stu.n), h("span", { class: "pod-sub" }, `${ord(pos)} place`),
+        h("span", { class: "pod-score" }, h("b", {}, year ? r.an.avg : r.x.t), h("span", { class: `gchip ${gcls(g)}` }, g))))) : null,
       ranked.length ? h("div", { class: "table-wrap results" }, h("table", {}, h("thead", {}, h("tr", {}, head.map((x) => h("th", { scope: "col" }, x)))), h("tbody", {}, rowsEl))) : empty("No results yet", "Scores appear here as soon as they are entered."),
       unranked.length ? h("p", { class: "muted" }, `${unranked.length} student${unranked.length === 1 ? "" : "s"} not scored yet.`) : null);
   }
