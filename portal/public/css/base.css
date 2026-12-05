@@ -22,4 +22,4 @@ a{color:var(--primary);text-underline-offset:3px}
 .brand{display:inline-flex;align-items:center;gap:var(--space-3);font:800 1.15rem/1 var(--font-body);color:var(--text);text-decoration:none}
 .brand img{width:36px;height:36px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media print{.no-print,header,nav{display:none!important}body{background:#fff;color:#000}}
+@media print{.no-print,header:not(.rc-top),nav{display:none!important}body{background:#fff;color:#000}}
