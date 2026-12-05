@@ -519,16 +519,22 @@ def main():
         entry = {k: d[k] for k in ("id", "cat", "title", "desc", "who", "kind")}
         entry["words"] = len(re.sub(r"<[^>]+>", " ", body).split())
         if d["kind"] in ("doc", "slides"):
-            tmpname = stage / f"kbi-{d['id']}{src.suffix}"
-            shutil.copy(src, tmpname)
-            pdf_jobs.append(tmpname)
             entry["pdf"] = f"kbi-{d['id']}.pdf"
+            # The school's own print-ready PDF (docs_pdf/<same folders>/<same name>.pdf) is used when it exists; otherwise LibreOffice makes one.
+            official = src_root / "docs_pdf" / Path(*Path(d["src"]).parts[1:]).with_suffix(".pdf")
+            if official.exists():
+                shutil.copy(official, OUT / "files" / entry["pdf"])
+            else:
+                tmpname = stage / f"kbi-{d['id']}{src.suffix}"
+                shutil.copy(src, tmpname)
+                pdf_jobs.append(tmpname)
         if d.get("word"):
             shutil.copy(src, OUT / "files" / f"kbi-{d['id']}.docx")
             entry["docx"] = f"kbi-{d['id']}.docx"
         entries.append(entry)
 
-    to_pdf(pdf_jobs, OUT / "files")
+    if pdf_jobs:
+        to_pdf(pdf_jobs, OUT / "files")
     for e in entries:
         if "pdf" in e and not (OUT / "files" / e["pdf"]).exists():
             raise SystemExit(f"PDF was not produced for {e['id']}")

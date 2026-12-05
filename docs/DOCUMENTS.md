@@ -16,3 +16,7 @@ To add a document, add it to `catalog.py` first. The fee page is generated from 
 
 ## How it is built
 `scripts/build.mjs` turns `src/documents/catalog.json` into the library page and one page per document, and copies the files to `documents/files/`. These files are not pre-cached by the service worker, so installing the site stays light.
+
+## Print-ready PDFs
+
+If a folder called `docs_pdf` sits beside `docs_a` and `docs_b` (same sub-folders, same file names, `.pdf` instead of `.docx`), the converter uses those PDFs for the downloads, exactly as the school exported them. Any document without a matching PDF there is converted by LibreOffice instead. The on-screen reading text always comes from the Word or PowerPoint file.
