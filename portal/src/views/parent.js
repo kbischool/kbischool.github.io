@@ -17,6 +17,7 @@ import { LBL } from "../lib/scores.js";
 
 const [Y] = currentSessionLabel().split("/").map(Number); const SESSIONS = [`${Y}/${Y + 1}`, `${Y - 1}/${Y}`];
 const ui = { sel: 0, tab: "progress" };
+const prompted = new Set(); // people already shown the link form once this visit
 
 /** Dialog to link a child with the school's admission number and access code. One account can link many children, at one school or several. */
 async function linkDialog(onLinked, student = false) {
@@ -31,6 +32,7 @@ async function linkDialog(onLinked, student = false) {
     try { const links = await linkChild({ schoolId: sch.value, admissionNo: adm.value.trim(), code: code.value.trim().toUpperCase() }); state.profile.links = links; toast(student ? "Record linked" : "Child linked"); close("ok"); onLinked(links.length - 1); }
     catch (err) { msg(out, err?.code === "permission-denied" ? "That admission number and code do not match, or the access was revoked. Check them with the school." : friendlyAuthError(err)); }
   } }, h("p", { class: "muted" }, student ? "Enter your admission number and the access code the school gave you." : "Each child has their own admission number and access code from the school. You can link as many children as you have."),
+    h("p", { class: "hint" }, "Do not have them yet? Ask the school office. Both are on the child's record. You can close this and link later from this page."),
     only ? h("p", {}, h("strong", {}, only.name)) : [field("State", st), field("Local government", lga), field("School", sch)], field("Admission number", adm), field("Access code", code), out,
     h("div", { class: "dlg-actions" }, h("button", { class: "btn", type: "button", onclick: () => close("no") }, "Cancel"), h("button", { class: "btn btn-primary", type: "submit" }, student ? "Link my record" : "Link child"))));
 }
@@ -92,7 +94,8 @@ export async function parentView(host, mode = "parent") {
   const student = mode === "student"; const TITLE = student ? "My record" : "My children";
   mount(host, h("h1", {}, TITLE), skeleton(3)); const links = state.profile.links || [];
   const refresh = (sel) => { if (sel !== undefined) ui.sel = sel; parentView(host, mode); };
-  if (!links.length) return mount(host, h("h1", {}, TITLE), student ? empty("Your record is not linked yet", "Ask the school office for your admission number and access code, then link your record.", h("button", { class: "btn btn-primary", onclick: () => linkDialog(refresh, true) }, "Link my record")) : empty("No child linked yet", "Ask your child's school for the admission number and access code, then link your child.", h("button", { class: "btn btn-primary", onclick: () => linkDialog(refresh) }, "Link a child")));
+  if (!links.length && state.user && !prompted.has(state.user.uid)) { prompted.add(state.user.uid); setTimeout(() => linkDialog(refresh, student), 0); } // a new account has nothing linked yet: open the form once
+  if (!links.length) return mount(host, h("h1", {}, TITLE), student ? empty("Your record is not linked yet", "Ask the school office for your admission number and access code. They are on your record at the school. Then link your record.", h("button", { class: "btn btn-primary", onclick: () => linkDialog(refresh, true) }, "Link my record")) : empty("No child linked yet", "Ask the school office for your child's admission number and access code. They are on your child's record at the school. Then link your child.", h("button", { class: "btn btn-primary", onclick: () => linkDialog(refresh) }, "Link a child")));
   const loaded = await Promise.all(links.map(loadChild)); ui.sel = Math.min(ui.sel, loaded.length - 1); const cur = loaded[ui.sel]; const schools = new Set(loaded.map((x) => x.link.schoolId)).size > 1;
   const chips = h("div", { class: "chips", role: "tablist", "aria-label": "Children" }, loaded.map((x, i) => h("button", { role: "tab", "aria-selected": String(i === ui.sel), onclick: () => { ui.sel = i; ui.tab = "progress"; parentView(host, mode); } }, x.child ? x.child.name : x.link.admissionNo, schools && x.brand.name ? h("small", {}, x.brand.name) : null)));
   const head = h("div", { class: "toolbar" }, h("h1", { class: "grow" }, TITLE), student ? null : h("button", { class: "btn btn-primary", onclick: () => linkDialog(refresh) }, "Link another child"));
