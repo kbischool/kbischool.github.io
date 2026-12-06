@@ -1,4 +1,4 @@
-/** Notices, lesson notes, assignments, submissions and timetables. All text and links: no file uploads, so no paid storage is needed. */
+/** Notices, lesson notes, assignments, submissions and timetables. Attached files live in schools/{id}/files (see files.js), so no paid storage is needed. */
 import { db, auth } from "./firebase.js";
 import { state, effectiveSchoolId } from "./store.js";
 import { collection, doc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp, orderBy, limit } from "firebase/firestore";
@@ -20,7 +20,7 @@ export const isOverdue = (due, now = new Date()) => !!due && new Date(`${due}T23
 
 // ---- notices ----
 /** audience: "all" | "parents" | "students" | "teachers". classKey: null for the whole school (admin only). */
-export const postNotice = (n, sid) => addDoc(c("notices", sid), { title: n.title, body: n.body, audience: n.audience || "all", classKey: n.classKey || null, pinned: !!n.pinned, ...me() });
+export const postNotice = (n, sid) => addDoc(c("notices", sid), { title: n.title, body: n.body, audience: n.audience || "all", classKey: n.classKey || null, pinned: !!n.pinned, files: n.files || [], ...me() });
 export const listNotices = async (sid) => newest(rows(await getDocs(query(c("notices", sid), orderBy("createdAt", "desc"), limit(60)))));
 export const removeNotice = (id, sid) => deleteDoc(d("notices", id, sid));
 /** What one person should see: the audience matches their role and the class matches one of their classes (or the notice is for everyone). */
@@ -31,14 +31,14 @@ export function visibleNotices(list, { role, classKeys = [] }) {
 }
 
 // ---- lesson notes ----
-export const saveNote = (n, sid) => (n.id ? updateDoc(d("notes", n.id, sid), { title: n.title, body: n.body, links: n.links || [], week: n.week || "" })
-  : addDoc(c("notes", sid), { classKey: n.classKey, subject: n.subject, title: n.title, body: n.body, links: n.links || [], week: n.week || "", ...me() }));
+export const saveNote = (n, sid) => (n.id ? updateDoc(d("notes", n.id, sid), { title: n.title, body: n.body, links: n.links || [], files: n.files || [], week: n.week || "" })
+  : addDoc(c("notes", sid), { classKey: n.classKey, subject: n.subject, title: n.title, body: n.body, links: n.links || [], files: n.files || [], week: n.week || "", ...me() }));
 export const listNotes = async (classKey, sid) => newest(rows(await getDocs(query(c("notes", sid), where("classKey", "==", classKey), limit(80)))));
 export const removeNote = (id, sid) => deleteDoc(d("notes", id, sid));
 
 // ---- assignments ----
-export const saveAssignment = (a, sid) => (a.id ? updateDoc(d("assignments", a.id, sid), { title: a.title, instructions: a.instructions, links: a.links || [], due: a.due || "", maxScore: a.maxScore || 10 })
-  : addDoc(c("assignments", sid), { classKey: a.classKey, subject: a.subject, title: a.title, instructions: a.instructions, links: a.links || [], due: a.due || "", maxScore: a.maxScore || 10, ...me() }));
+export const saveAssignment = (a, sid) => (a.id ? updateDoc(d("assignments", a.id, sid), { title: a.title, instructions: a.instructions, links: a.links || [], files: a.files || [], due: a.due || "", maxScore: a.maxScore || 10 })
+  : addDoc(c("assignments", sid), { classKey: a.classKey, subject: a.subject, title: a.title, instructions: a.instructions, links: a.links || [], files: a.files || [], due: a.due || "", maxScore: a.maxScore || 10, ...me() }));
 export const listAssignments = async (classKey, sid) => newest(rows(await getDocs(query(c("assignments", sid), where("classKey", "==", classKey), limit(80)))));
 export const removeAssignment = (id, sid) => deleteDoc(d("assignments", id, sid));
 
