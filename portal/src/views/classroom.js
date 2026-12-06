@@ -6,6 +6,8 @@ import { isEnrolled, classKey } from "../lib/students.js";
 import { subjectsForClass, armsOf } from "../lib/structure.js";
 import { classLabel, friendlyAuthError } from "./common.js";
 import * as C from "../lib/classroom.js";
+import { attachPicker, fileList } from "./attach.js";
+import { deleteFiles } from "../lib/files.js";
 
 const isAdmin = () => roleOf() === "owner" || roleOf() === "admin";
 const when = (t) => (t?.seconds ? new Date(t.seconds * 1000).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "just now");
@@ -43,19 +45,19 @@ export async function noticesView(host) {
   } catch (e) { mount(host, h("h1", {}, "Notices"), empty("Cannot load notices", friendlyAuthError(e))); }
 }
 const AUD = [["all", "Everyone"], ["parents", "Parents"], ["students", "Students"], ["teachers", "Teachers"]];
-export function noticeCard(n, refresh, canEdit) {
+export function noticeCard(n, refresh, canEdit, sid) {
   const mine = canEdit && (isAdmin() || n.createdBy === state.user?.uid);
-  return h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, n.pinned ? "📌 " : "", n.title), h("div", { class: "hint" }, `${when(n.createdAt)} · ${n.createdByName || "School"}${n.classKey ? ` · ${classLabel(n.classKey)}` : ""} · ${AUD.find((a) => a[0] === n.audience)?.[1] || "Everyone"}`), bodyText(n.body)),
-    mine ? h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this notice?", confirmLabel: "Delete", danger: true })) { await C.removeNotice(n.id); toast("Notice deleted"); refresh(); } } }, "Delete") : null);
+  return h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, n.pinned ? "📌 " : "", n.title), h("div", { class: "hint" }, `${when(n.createdAt)} · ${n.createdByName || "School"}${n.classKey ? ` · ${classLabel(n.classKey)}` : ""} · ${AUD.find((a) => a[0] === n.audience)?.[1] || "Everyone"}`), bodyText(n.body), fileList(n.files, sid)),
+    mine ? h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this notice?", confirmLabel: "Delete", danger: true })) { await C.removeNotice(n.id); await deleteFiles(n.files); toast("Notice deleted"); refresh(); } } }, "Delete") : null);
 }
 function noticeDialog(done) {
   formDialog("Post a notice", (close) => {
     const keys = myClassKeys(); const out = h("p", { role: "alert", hidden: true });
     const title = h("input", { id: "nt", maxlength: 120 }), body = h("textarea", { id: "nb", rows: 5, maxlength: 2000 });
-    const aud = sel("na", AUD, "all"), cls = sel("nc", [...(isAdmin() ? [["", "Whole school"]] : []), ...keys.map((k) => [k, classLabel(k)])], isAdmin() ? "" : keys[0]); const pin = h("input", { type: "checkbox", id: "np" });
+    const att = attachPicker(); const aud = sel("na", AUD, "all"), cls = sel("nc", [...(isAdmin() ? [["", "Whole school"]] : []), ...keys.map((k) => [k, classLabel(k)])], isAdmin() ? "" : keys[0]); const pin = h("input", { type: "checkbox", id: "np" });
     return h("form", { novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!title.value.trim() || !body.value.trim()) { out.hidden = false; out.textContent = "Add a title and the message."; return; }
-      try { await C.postNotice({ title: title.value.trim(), body: body.value.trim(), audience: aud.value, classKey: cls.value || null, pinned: isAdmin() && pin.checked }); toast("Notice posted"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
-      field("Title", title), field("Message", body), field("Who should see it", aud), field("Class", cls, isAdmin() ? "Leave as Whole school for everyone." : "Teachers post to their own classes."), isAdmin() ? h("label", { class: "chk" }, pin, "Pin to the top") : null, out,
+      try { const files = await att.commit(); await C.postNotice({ title: title.value.trim(), body: body.value.trim(), audience: aud.value, classKey: cls.value || null, pinned: isAdmin() && pin.checked, files }); await att.cleanup(); toast("Notice posted"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
+      field("Title", title), field("Message", body), field("Who should see it", aud), field("Class", cls, isAdmin() ? "Leave as Whole school for everyone." : "Teachers post to their own classes."), isAdmin() ? h("label", { class: "chk" }, pin, "Pin to the top") : null, att.el, out,
       h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "submit" }, "Post"), h("button", { class: "btn", type: "button", onclick: () => close() }, "Cancel")));
   });
 }
@@ -65,16 +67,16 @@ export async function notesView(host) {
   const opts = staffOptions(); if (!opts.length) return mount(host, h("h1", {}, "Lesson notes"), empty("No class assigned", "Your admin has not given you a subject and class yet."));
   const body = h("div", {}); const p = picker(opts, () => draw());
   async function draw() { mount(body, skeleton(3)); try { const all = (await C.listNotes(p.cur.key)).filter((n) => n.subject === p.cur.subject);
-    mount(body, all.length ? h("div", { class: "list" }, all.map((n) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, n.title), h("div", { class: "hint" }, `${n.week ? n.week + " · " : ""}${when(n.createdAt)} · ${n.createdByName || ""}`), bodyText(n.body), links(n.links)),
-      h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm", onclick: () => noteDialog(p.cur, n, draw) }, "Edit"), h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this note?", confirmLabel: "Delete", danger: true })) { await C.removeNote(n.id); draw(); } } }, "Delete"))))) : empty("No notes yet", "Add the first lesson note for this class and subject.")); } catch (e) { mount(body, empty("Cannot load notes", friendlyAuthError(e))); } }
+    mount(body, all.length ? h("div", { class: "list" }, all.map((n) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, n.title), h("div", { class: "hint" }, `${n.week ? n.week + " · " : ""}${when(n.createdAt)} · ${n.createdByName || ""}`), bodyText(n.body), links(n.links), fileList(n.files)),
+      h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm", onclick: () => noteDialog(p.cur, n, draw) }, "Edit"), h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this note?", confirmLabel: "Delete", danger: true })) { await C.removeNote(n.id); await deleteFiles(n.files); draw(); } } }, "Delete"))))) : empty("No notes yet", "Add the first lesson note for this class and subject.")); } catch (e) { mount(body, empty("Cannot load notes", friendlyAuthError(e))); } }
   mount(host, h("div", { class: "toolbar" }, h("h1", { class: "grow" }, "Lesson notes"), h("button", { class: "btn btn-primary", onclick: () => noteDialog(p.cur, null, draw) }, "Add a note")), p.el, body); draw();
 }
 function noteDialog(cur, note, done) {
   formDialog(note ? "Edit lesson note" : "New lesson note", (close) => {
-    const out = h("p", { role: "alert", hidden: true }); const title = h("input", { id: "lt", value: note?.title || "", maxlength: 140 }), week = h("input", { id: "lw", value: note?.week || "", placeholder: "Week 3" }), text = h("textarea", { id: "lb", rows: 8, maxlength: 6000 }, note?.body || ""), lk = h("textarea", { id: "ll", rows: 2, placeholder: "https://…" }, (note?.links || []).join("\n"));
+    const att = attachPicker(note?.files); const out = h("p", { role: "alert", hidden: true }); const title = h("input", { id: "lt", value: note?.title || "", maxlength: 140 }), week = h("input", { id: "lw", value: note?.week || "", placeholder: "Week 3" }), text = h("textarea", { id: "lb", rows: 8, maxlength: 6000 }, note?.body || ""), lk = h("textarea", { id: "ll", rows: 2, placeholder: "https://…" }, (note?.links || []).join("\n"));
     return h("form", { novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!title.value.trim() || !text.value.trim()) { out.hidden = false; out.textContent = "Add a title and the note."; return; }
-      try { await C.saveNote({ id: note?.id, classKey: cur.key, subject: cur.subject, title: title.value.trim(), week: week.value.trim(), body: text.value.trim(), links: C.cleanLinks(lk.value) }); toast("Note saved"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
-      h("p", { class: "muted" }, `${classLabel(cur.key)} · ${cur.subject}`), field("Topic", title), field("Week or date", week), field("Note", text), field("Links (optional)", lk, "Video, slides or documents. One per line, starting with https://."), out,
+      try { const files = await att.commit(); await C.saveNote({ id: note?.id, files, classKey: cur.key, subject: cur.subject, title: title.value.trim(), week: week.value.trim(), body: text.value.trim(), links: C.cleanLinks(lk.value) }); await att.cleanup(); toast("Note saved"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
+      h("p", { class: "muted" }, `${classLabel(cur.key)} · ${cur.subject}`), field("Topic", title), field("Week or date", week), field("Note", text), field("Links (optional)", lk, "Video, slides or documents. One per line, starting with https://."), att.el, out,
       h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "submit" }, "Save note"), h("button", { class: "btn", type: "button", onclick: () => close() }, "Cancel")));
   }, true);
 }
@@ -84,17 +86,17 @@ export async function assignmentsView(host) {
   const opts = staffOptions(); if (!opts.length) return mount(host, h("h1", {}, "Assignments"), empty("No class assigned", "Your admin has not given you a subject and class yet."));
   const body = h("div", {}); const p = picker(opts, () => draw());
   async function draw() { mount(body, skeleton(3)); try { const all = (await C.listAssignments(p.cur.key)).filter((a) => a.subject === p.cur.subject);
-    mount(body, all.length ? h("div", { class: "list" }, all.map((a) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, a.title), h("div", { class: "hint" }, `${a.due ? `Due ${a.due}${C.isOverdue(a.due) ? " (closed)" : ""} · ` : ""}Out of ${a.maxScore}`), bodyText(a.instructions), links(a.links)),
+    mount(body, all.length ? h("div", { class: "list" }, all.map((a) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, a.title), h("div", { class: "hint" }, `${a.due ? `Due ${a.due}${C.isOverdue(a.due) ? " (closed)" : ""} · ` : ""}Out of ${a.maxScore}`), bodyText(a.instructions), links(a.links), fileList(a.files)),
       h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm btn-primary", onclick: () => submissionsDialog(a) }, "Submissions"), h("button", { class: "btn btn-sm", onclick: () => assignmentDialog(p.cur, a, draw) }, "Edit"),
-        h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this assignment?", body: "Student submissions stay on record but the task disappears from their list.", confirmLabel: "Delete", danger: true })) { await C.removeAssignment(a.id); draw(); } } }, "Delete"))))) : empty("No assignments yet", "Set the first assignment for this class and subject.")); } catch (e) { mount(body, empty("Cannot load assignments", friendlyAuthError(e))); } }
+        h("button", { class: "btn btn-sm btn-danger-quiet", onclick: async () => { if (await confirmDialog({ title: "Delete this assignment?", body: "Student submissions stay on record but the task disappears from their list.", confirmLabel: "Delete", danger: true })) { await C.removeAssignment(a.id); await deleteFiles(a.files); draw(); } } }, "Delete"))))) : empty("No assignments yet", "Set the first assignment for this class and subject.")); } catch (e) { mount(body, empty("Cannot load assignments", friendlyAuthError(e))); } }
   mount(host, h("div", { class: "toolbar" }, h("h1", { class: "grow" }, "Assignments"), h("button", { class: "btn btn-primary", onclick: () => assignmentDialog(p.cur, null, draw) }, "Set an assignment")), p.el, body); draw();
 }
 function assignmentDialog(cur, a, done) {
   formDialog(a ? "Edit assignment" : "New assignment", (close) => {
-    const out = h("p", { role: "alert", hidden: true }); const title = h("input", { id: "at", value: a?.title || "", maxlength: 140 }), ins = h("textarea", { id: "ai", rows: 6, maxlength: 4000 }, a?.instructions || ""), due = h("input", { id: "ad", type: "date", value: a?.due || "" }), max = h("input", { id: "am", type: "number", min: 1, max: 100, value: a?.maxScore || 10 }), lk = h("textarea", { id: "al", rows: 2 }, (a?.links || []).join("\n"));
+    const att = attachPicker(a?.files); const out = h("p", { role: "alert", hidden: true }); const title = h("input", { id: "at", value: a?.title || "", maxlength: 140 }), ins = h("textarea", { id: "ai", rows: 6, maxlength: 4000 }, a?.instructions || ""), due = h("input", { id: "ad", type: "date", value: a?.due || "" }), max = h("input", { id: "am", type: "number", min: 1, max: 100, value: a?.maxScore || 10 }), lk = h("textarea", { id: "al", rows: 2 }, (a?.links || []).join("\n"));
     return h("form", { novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!title.value.trim() || !ins.value.trim()) { out.hidden = false; out.textContent = "Add a title and the instructions."; return; }
-      try { await C.saveAssignment({ id: a?.id, classKey: cur.key, subject: cur.subject, title: title.value.trim(), instructions: ins.value.trim(), due: due.value, maxScore: Math.max(1, Math.min(100, +max.value || 10)), links: C.cleanLinks(lk.value) }); toast("Assignment saved"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
-      h("p", { class: "muted" }, `${classLabel(cur.key)} · ${cur.subject}`), field("Title", title), field("Instructions", ins), field("Due date", due), field("Marks", max), field("Links (optional)", lk), out,
+      try { const files = await att.commit(); await C.saveAssignment({ id: a?.id, files, classKey: cur.key, subject: cur.subject, title: title.value.trim(), instructions: ins.value.trim(), due: due.value, maxScore: Math.max(1, Math.min(100, +max.value || 10)), links: C.cleanLinks(lk.value) }); await att.cleanup(); toast("Assignment saved"); close(); done(); } catch (err) { out.hidden = false; out.textContent = friendlyAuthError(err); } } },
+      h("p", { class: "muted" }, `${classLabel(cur.key)} · ${cur.subject}`), field("Title", title), field("Instructions", ins), field("Due date", due), field("Marks", max), field("Links (optional)", lk), att.el, out,
       h("div", { class: "stack-row" }, h("button", { class: "btn btn-primary", type: "submit" }, "Save"), h("button", { class: "btn", type: "button", onclick: () => close() }, "Cancel")));
   }, true);
 }
@@ -135,17 +137,17 @@ function timetableEditor(key, days, done) {
 export async function learnerPanel(kind, { link, child, student }) {
   const wrap = h("div", {}, skeleton(3)); const sid = link.schoolId, ck = child.classKey || classKey(child.class, child.arm);
   try {
-    if (kind === "notices") { const l = C.visibleNotices(await C.listNotices(sid), { role: student ? "student" : "parent", classKeys: [ck] }); mount(wrap, l.length ? h("div", { class: "list" }, l.map((n) => noticeCard(n, () => {}, false))) : empty("No notices", "School and class notices will appear here.")); }
-    else if (kind === "notes") { const l = await C.listNotes(ck, sid); mount(wrap, l.length ? h("div", { class: "list" }, l.map((n) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, `${n.subject}: ${n.title}`), h("div", { class: "hint" }, `${n.week ? n.week + " · " : ""}${when(n.createdAt)}`), bodyText(n.body), links(n.links))))) : empty("No lesson notes yet", "Notes from teachers will appear here.")); }
+    if (kind === "notices") { const l = C.visibleNotices(await C.listNotices(sid), { role: student ? "student" : "parent", classKeys: [ck] }); mount(wrap, l.length ? h("div", { class: "list" }, l.map((n) => noticeCard(n, () => {}, false, sid))) : empty("No notices", "School and class notices will appear here.")); }
+    else if (kind === "notes") { const l = await C.listNotes(ck, sid); mount(wrap, l.length ? h("div", { class: "list" }, l.map((n) => h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, `${n.subject}: ${n.title}`), h("div", { class: "hint" }, `${n.week ? n.week + " · " : ""}${when(n.createdAt)}`), bodyText(n.body), links(n.links), fileList(n.files, sid))))) : empty("No lesson notes yet", "Notes from teachers will appear here.")); }
     else if (kind === "timetable") mount(wrap, timetableGrid(await C.loadTimetable(ck, sid)));
     else { const draw = async () => { const [as, subs] = await Promise.all([C.listAssignments(ck, sid), C.mySubmissions(child.id || link.studentId, sid)]); const by = new Map(subs.map((s) => [s.assignmentId, s]));
-      mount(wrap, as.length ? h("div", { class: "list" }, as.map((a) => assignmentCard(a, by.get(a.id), student, () => submitDialog(a, by.get(a.id), link, draw)))) : empty("No assignments", "Assignments from teachers will appear here.")); }; await draw(); }
+      mount(wrap, as.length ? h("div", { class: "list" }, as.map((a) => assignmentCard(a, by.get(a.id), student, () => submitDialog(a, by.get(a.id), link, draw), sid))) : empty("No assignments", "Assignments from teachers will appear here.")); }; await draw(); }
   } catch (e) { mount(wrap, empty("Cannot load", friendlyAuthError(e))); }
   return wrap;
 }
-function assignmentCard(a, sub, student, onSubmit) {
+function assignmentCard(a, sub, student, onSubmit, sid) {
   const status = !sub ? (C.isOverdue(a.due) ? "Overdue" : "To do") : sub.gradedAt ? `Graded: ${sub.score}/${a.maxScore}` : "Handed in";
-  return h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, `${a.subject}: ${a.title}`), h("span", { class: "chip" }, status), h("div", { class: "hint" }, `${a.due ? `Due ${a.due} · ` : ""}Out of ${a.maxScore}`), bodyText(a.instructions), links(a.links), sub?.feedback ? h("p", { class: "hl" }, `Teacher's feedback: ${sub.feedback}`) : null),
+  return h("article", { class: "row-card notice" }, h("div", {}, h("strong", {}, `${a.subject}: ${a.title}`), h("span", { class: "chip" }, status), h("div", { class: "hint" }, `${a.due ? `Due ${a.due} · ` : ""}Out of ${a.maxScore}`), bodyText(a.instructions), links(a.links), fileList(a.files, sid), sub?.feedback ? h("p", { class: "hl" }, `Teacher's feedback: ${sub.feedback}`) : null),
     student && !sub?.gradedAt ? h("button", { class: "btn btn-sm btn-primary", onclick: onSubmit }, sub ? "Change my answer" : "Hand in") : null);
 }
 function submitDialog(a, existing, link, done) {

@@ -237,6 +237,21 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score', 'feedback', 'gradedAt', 'gradedBy']));
         allow delete: if isOwner() || isAdmin(sid);
       }
+      // Attached files (base64, under 1 MB each; Firebase Storage needs a paid plan). Staff upload; anyone in the school can download.
+      match /files/{fid} {
+        allow read: if member();
+        allow create: if staff(sid) && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.data is string && request.resource.data.data.size() < 990000;
+        allow update: if false;
+        allow delete: if isOwner() || isAdmin(sid) || (isTeacher(sid) && resource.data.createdBy == request.auth.uid);
+      }
+
+      // School calendar: terms, open days, breaks and other dated events. Everyone in the school reads; the admin writes.
+      match /events/{eid} {
+        allow read: if member();
+        allow write: if isOwner() || isAdmin(sid);
+      }
+
       // One timetable per class, written by the admin.
       match /timetables/{id} {
         allow read: if member();
