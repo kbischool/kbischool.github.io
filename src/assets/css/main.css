@@ -524,3 +524,4 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .contact-list .card,.contact-list a{overflow-wrap:anywhere;min-width:0}
 .hero-cta--portals{margin-top:var(--space-3)}
 .hero-cta--portals .btn .icon{width:1.1rem;height:1.1rem;margin-right:.45rem}
+.maxw-card.article{max-width:46rem}.article .prose{max-width:none}.article .prose p{line-height:1.7}
