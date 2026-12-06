@@ -101,7 +101,7 @@ textarea{min-height:5rem}.fileinfo{background:var(--surface-2);border-radius:var
  .sname,.stot,.sc.main,.sc.bonus{grid-column:auto}.sc .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  .sc input{min-height:42px}.stot{justify-content:center}.tot{font-size:1.3rem}.srow.done{border-left:4px solid var(--success)}
 }
-.results table{min-width:30rem}.results .posc{font-weight:800;width:4.5rem}.results .totc{font:400 1.2rem var(--font-display)}.results tr.top{background:var(--accent-soft)}.results tbody th{font-weight:600}
+.results table{min-width:30rem}.results .posc{font-weight:800;width:4.5rem}.results .totc{font:400 1.2rem var(--font-display)}.results tr.toprow{background:var(--accent-soft)}.results tbody th{font-weight:600}
 @media (prefers-reduced-motion:reduce){.kpi-fill,.srow{transition:none}}
 .sname strong{display:block;line-height:1.25}.sname .linkbtn{min-height:28px;font-size:var(--step--1)}
 @media (min-width:900px){.sc input{min-height:40px;font-size:1rem}.stot{gap:var(--space-2)}.tot{font-size:1.2rem;min-width:2.2rem;text-align:right}}
@@ -340,3 +340,55 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
 .step-next+*{margin-top:var(--space-4)}.step-next{margin-bottom:var(--space-4)}
 .authwide .services a{flex-direction:column;gap:2px}
 @media (max-width:51.99rem){.authwide .auth-brand{padding:var(--space-3) var(--space-4) 0}}
+
+/* ---- Scores: a clearer, more premium view of the students ---- */
+.sec{margin:var(--space-5) 0 var(--space-3);font:700 var(--step-1)/1.1 var(--font-display);gap:var(--space-2)}
+.slist{display:grid;gap:var(--space-2);grid-template-columns:minmax(0,1fr)}
+@media (min-width:44rem){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:84rem){.slist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.srow2{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:4.25rem;padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-left:5px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-1);transition:border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.srow2[data-state=done]{border-left-color:var(--success)}.srow2[data-state=part]{border-left-color:var(--warning)}
+.srow2:hover{border-color:var(--primary);box-shadow:var(--shadow-2)}.srow2:focus-visible{outline:none;box-shadow:var(--focus)}
+@media (hover:hover){.srow2:hover{transform:translateY(-1px)}}
+.srow2 .avatar{width:2.7rem;height:2.7rem;margin:0;font-size:.9rem}
+.srow2 .who{display:flex;flex-direction:column;gap:2px}
+.srow2 .who strong{font-size:var(--step-0)}.srow2 .who .tag{align-self:flex-start}
+.srow2 .sub{font-size:var(--step--1);color:var(--text-muted)}.srow2[data-state=done] .sub{color:var(--success)}.srow2[data-state=part] .sub{color:var(--warning)}
+.srow2 .res{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.srow2 .tot{min-width:2.4rem;text-align:right;font:800 1.55rem/1 var(--font-display)}
+.srow2 .chev{flex:none;color:var(--text-muted);font-size:1.5rem;line-height:1}
+.filters.sticky-f{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2)}
+.filters.sticky-f input[type=search]{flex:1 1 14rem}
+
+/* Scores: results — podium + a table whose names never collapse */
+.podium{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin:var(--space-4) 0}
+.pod{position:relative;display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-4);border:1px solid var(--border);border-top:5px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-1)}
+.pod.p1{border-top-color:var(--gold-strong);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 60%)}
+.pod.p2{border-top-color:#9aa4b2}.pod.p3{border-top-color:#c07a45}
+.pod-medal{font-size:1.8rem;line-height:1}.pod-name{font:700 var(--step-0)/1.25 var(--font-display);overflow-wrap:break-word}.pod-sub{font-size:var(--step--1);color:var(--text-muted)}
+.pod-score{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:var(--space-2)}.pod-score b{font:800 2rem/1 var(--font-display)}
+.results table{min-width:44rem;border-collapse:separate;border-spacing:0}
+.results tbody th[scope=row]{min-width:12rem;white-space:normal;overflow-wrap:normal;word-break:normal;text-align:left}
+.results td,.results th{vertical-align:middle}
+.results .posc{width:4rem;text-align:center}
+.rank{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--surface-2);font:700 var(--step--1)/1 var(--font-display)}
+.rank.r1,.rank.r2,.rank.r3{background:transparent;font-size:1.3rem}
+.results tr.toprow th,.results tr.toprow td{background:var(--accent-soft)}
+@media (max-width:44rem){
+  .results .posc,.results tbody th[scope=row]{position:sticky;background:var(--surface);z-index:1}
+  .results .posc{left:0;width:3.2rem;min-width:3.2rem;padding-inline:var(--space-1)}.results tbody th[scope=row]{left:3.2rem;min-width:8.5rem;box-shadow:2px 0 0 var(--border)}
+  .results tr.toprow .posc,.results tr.toprow th[scope=row]{background:var(--accent-soft)}
+  .results thead th:nth-child(1),.results thead th:nth-child(2){position:sticky;background:var(--surface-2);z-index:2}.results thead th:nth-child(1){left:0;width:3.2rem;min-width:3.2rem;padding-inline:var(--space-1);font-size:.62rem}.results thead th:nth-child(2){left:3.2rem}
+  .pod{padding:var(--space-3)}.pod-score b{font-size:1.6rem}
+}
+
+/* ---- Attendance register: the date row fits any phone ---- */
+@media (max-width:40rem){
+  .datebar{display:grid;grid-template-columns:2.9rem minmax(0,1fr) 2.9rem;grid-template-areas:"prev label next" "sel sel sel" "today today today";gap:var(--space-2);align-items:center}
+  .datebar>:nth-child(1){grid-area:prev}.datebar>:nth-child(3){grid-area:next}.datebar>:nth-child(4){grid-area:today;width:100%;min-height:44px}
+  .datebar .datebox{display:contents}
+  .datebar .datebox .muted{grid-area:label;text-align:center;font:700 var(--step-0)/1.2 var(--font-display);color:var(--text)}
+  .datebar .datesel{grid-area:sel;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr) minmax(0,1fr);width:100%}
+  .datebar .datesel select{width:100%;min-width:0;padding-inline:var(--space-2);text-overflow:ellipsis}
+  .datebar .btn-icon{width:2.9rem;min-height:2.9rem;padding:0}
+}
