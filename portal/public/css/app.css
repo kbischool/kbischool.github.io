@@ -392,3 +392,7 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
   .datebar .datesel select{width:100%;min-width:0;padding-inline:var(--space-2);text-overflow:ellipsis}
   .datebar .btn-icon{width:2.9rem;min-height:2.9rem;padding:0}
 }
+
+/* report card: pupil name centred in the card and in the dialog title */
+.rc-name{text-align:center}.rc-name>b{text-align:center}.rc-name .rc-meta{justify-content:center;text-align:center}.rc-name .rc-kv{align-items:center}
+.dlg:has(.rc-scroll)>h2{text-align:center}
