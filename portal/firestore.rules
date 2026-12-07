@@ -16,7 +16,9 @@ service cloud.firestore {
     function staff(sid) { return isOwner() || isAdmin(sid) || isTeacher(sid); }
     // classKey is "CLASS|ARM", e.g. "SS2|A". classKeys on a teacher's user doc lists every class they may see.
     function seesClass(sid, key) { return isOwner() || isAdmin(sid) || (isTeacher(sid) && key in meDoc().classKeys); }
-    function isClassTeacher(sid, key) { return isOwner() || isAdmin(sid) || (isTeacher(sid) && meDoc().classTeacherKey == key); }
+    // A class teacher of a whole class (e.g. SS1) has classTeachKeys listing every arm of it (SS1|Science, SS1|Arts ...).
+    function teachesClassKey(key) { return meDoc().classTeacherKey == key || ('classTeachKeys' in meDoc() && key in meDoc().classTeachKeys); }
+    function isClassTeacher(sid, key) { return isOwner() || isAdmin(sid) || (isTeacher(sid) && teachesClassKey(key)); }
     function teachesSubject(sid, subject, key) { return isOwner() || isAdmin(sid) || (isTeacher(sid) && (subject + '|' + key) in meDoc().assignments); }
     function requireVerification() { return get(/databases/$(db)/documents/config/platform).data.requireVerification == true; }
     // A signed-in parent whose link to this student exists (created with the school's access code, removable by the admin).
@@ -157,7 +159,7 @@ service cloud.firestore {
       // The class teacher and admin can read every subject for their class.
       match /sheets/{sheetId} {
         allow read: if isOwner() || isAdmin(sid)
-          || (isTeacher(sid) && (resource.data.classKey == meDoc().classTeacherKey
+          || (isTeacher(sid) && (teachesClassKey(resource.data.classKey)
                                  || (resource.data.subject + '|' + resource.data.classKey) in meDoc().assignments));
         allow create: if teachesSubject(sid, request.resource.data.subject, request.resource.data.classKey);
         allow update: if teachesSubject(sid, resource.data.subject, resource.data.classKey)
@@ -261,7 +263,7 @@ service cloud.firestore {
       // Compiled report cards. Parents read their own child's report only after the term is published.
       match /reports/{reportId} {
         allow read: if isOwner() || isAdmin(sid)
-          || (isTeacher(sid) && resource.data.classKey == meDoc().classTeacherKey)
+          || (isTeacher(sid) && teachesClassKey(resource.data.classKey))
           || (verified() && hasProfile() && meDoc().role in ['parent', 'student']
               && termPublished(sid, resource.data.termId)
               && exists(/databases/$(db)/documents/schools/$(sid)/links/$(request.auth.uid + '_' + resource.data.studentId)));

@@ -1,6 +1,8 @@
 import { h, mount, toast, empty, skeleton, downloadCsv, initials, confirmDialog } from "../lib/dom.js";
 import { state, roleOf } from "../lib/store.js";
-import { watchStudents, watchAttendance, saveAttendanceDay, watchHolidays, addHoliday, removeHoliday, loadTerm, nationalHolidays, syncStudentAttendance, marksMask, watchAbsenceNotes } from "../lib/data.js";
+import { watchStudents, watchAttendanceMany, watchAbsenceNotesMany, saveAttendanceDay, watchHolidays, addHoliday, removeHoliday, loadTerm, nationalHolidays, syncStudentAttendance, marksMask } from "../lib/data.js";
+import { levelOf, isLevel, inScope, armKeysOf } from "../lib/scope.js";
+import { rankAcrossArms } from "../lib/reportcard.js";
 import { classPicker, classLabel, input, select, friendlyAuthError } from "./common.js";
 import { isEnrolled } from "../lib/students.js";
 import { SESSIONS, schoolDaysUpTo, dstr, parseD, addDays, todayStr, weekDates, currentWeekIndex, weekSummary, termSummary, sortStudents, dayPoints, isWeekend } from "../lib/attendance.js";
@@ -22,27 +24,29 @@ const bar = (pct, label, low) => h("div", { class: "mini" }, h("div", { class: `
 export async function attendanceView(host, tab = "register") {
   stopAttendance();
   const admin = roleOf() === "owner" || roleOf() === "admin"; const s = state.school;
-  const ui = { key: admin ? (localStorage.getItem("tb-att-class") || "") : state.profile.classTeacherKey, date: todayStr(), week: null, q: "" };
+  // While arms are grouped, a register covers the whole class (SS1); each arm's marks are still saved in that arm's own record.
+  const group = rankAcrossArms(s); const saved0 = localStorage.getItem("tb-att-class") || "";
+  const ui = { key: admin ? (group && saved0.includes("|") ? levelOf(saved0) : saved0) : state.profile.classTeacherKey, date: todayStr(), week: null, q: "" };
   if (!admin && !ui.key) return mount(host, h("h1", {}, "Attendance"), empty("No class assigned", "You are not a class teacher yet. Ask your school admin to assign you a class and arm."));
   const term = (await loadTerm(s.current.session, s.current.term).catch(() => null)) || {};
   const termStart = term.startDate, weeks = term.weeks || s.settings.weeks, atRisk = term.atRisk || s.settings.atRisk;
   const body = h("div", {}); const nav = h("div", { class: "subtabs", role: "tablist" }, [["register", "Register"], ["weekly", "Weekly"], ["term", "Term"], ["holidays", "Holidays"]].map(([id, l]) => h("a", { href: `#/${admin ? "admin" : "teacher"}/attendance/${id}`, role: "tab", "aria-selected": String(id === tab) }, l)));
-  const picker = admin ? classPicker(s.structure, ui.key, { blank: "Choose a class" }) : null;
+  const levels = s.structure.classes.map((c) => c.name); const picker = admin ? (group ? select([["", "Choose a class"], ...levels.map((l) => [l, `${l} (all arms)`])], ui.key) : classPicker(s.structure, ui.key, { blank: "Choose a class" })) : null;
   if (picker) picker.addEventListener("change", () => { ui.key = picker.value; localStorage.setItem("tb-att-class", ui.key); load(); });
-  mount(host, h("h1", {}, "Attendance"), picker ? h("div", { class: "toolbar" }, picker) : h("p", { class: "muted" }, classLabel(ui.key)), nav, body);
+  mount(host, h("h1", {}, "Attendance"), picker ? h("div", { class: "toolbar" }, picker) : h("p", { class: "muted" }, isLevel(ui.key) ? ui.key : classLabel(ui.key)), nav, body);
   if (tab === "holidays") return holidaysTab(body, admin);
   if (!termStart) return mount(body, empty("Set the term start date", admin ? "Open Setup and enter the term's start date (a Monday). Attendance weeks are counted from it." : "Your school admin needs to set the term start date first."));
-  const data = { students: null, att: {}, hol: {}, notes: {} };
+  const data = { students: null, att: {}, parts: {}, hol: {}, notes: {} }; const armKeys = () => (isLevel(ui.key) ? armKeysOf(s.structure, ui.key) : [ui.key]);
   ui.week = currentWeekIndex(termStart, weeks, todayStr());
   function load() {
     stopAttendance(); if (!ui.key) return mount(body, empty("Choose a class", "Pick a class and arm to open its register."));
     mount(body, skeleton(5));
     const end = dstr(addDays(parseD(termStart), weeks * 7));
     subs = [
-      watchStudents((l) => { data.students = sortStudents((l || []).filter((x) => x.classKey === ui.key && isEnrolled(x))); draw(); }),
-      watchAttendance(ui.key, termStart, end, (m) => { data.att = m || {}; draw(); }),
+      watchStudents((l) => { data.students = sortStudents((l || []).filter((x) => inScope(x, ui.key) && isEnrolled(x))); draw(); }),
+      watchAttendanceMany(armKeys(), termStart, end, (m, parts) => { data.att = m || {}; data.parts = parts || {}; draw(); }),
       watchHolidays((m) => { data.hol = m; draw(); }),
-      watchAbsenceNotes(ui.key, (m) => { data.notes = m; draw(); }),
+      watchAbsenceNotesMany(armKeys(), (m) => { data.notes = m; draw(); }),
     ];
   }
   const hint = () => { const sync = document.getElementById("sync"); if (sync) sync.textContent = navigator.onLine ? "Synced" : "Offline"; };
@@ -53,9 +57,14 @@ export async function attendanceView(host, tab = "register") {
     clearTimeout(timer); timer = setTimeout(async () => {
       const ids = [...dirty]; dirty.clear();
       try {
-        await saveAttendanceDay(ui.key, date, data.att[date] || {}, { session: s.current.session, term: s.current.term, class: ui.key.split("|")[0], arm: ui.key.split("|")[1] });
-        // The student's own record (what a parent sees) follows the register.
-        await syncStudentAttendance({ session: s.current.session, term: s.current.term, key: ui.key, date, changes: ids.map((studentId) => ({ studentId, mask: marksMask((data.att[date] || {})[studentId]) })), openDays: schoolDaysUpTo(termStart, weeks, data.hol, todayStr()) });
+        const openDays = schoolDaysUpTo(termStart, weeks, data.hol, todayStr()); const armOf = Object.fromEntries((data.students || []).map((x) => [x.id, x.classKey]));
+        for (const k of [...new Set(ids.map((id) => armOf[id]).filter(Boolean))]) {
+          const mine = ids.filter((id) => armOf[id] === k); const day = { ...(data.parts[k]?.[date] || {}) };
+          mine.forEach((id) => { const mk = (data.att[date] || {})[id]; if (mk) day[id] = mk; else delete day[id]; });
+          await saveAttendanceDay(k, date, day, { session: s.current.session, term: s.current.term, class: k.split("|")[0], arm: k.split("|")[1] });
+          // The student's own record (what a parent sees) follows the register.
+          await syncStudentAttendance({ session: s.current.session, term: s.current.term, key: k, date, changes: mine.map((studentId) => ({ studentId, mask: marksMask((data.att[date] || {})[studentId]) })), openDays });
+        }
       } catch (e) { ids.forEach((x) => dirty.add(x)); toast(friendlyAuthError(e), "error"); } hint();
     }, 350);
   }

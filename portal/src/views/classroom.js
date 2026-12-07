@@ -22,7 +22,7 @@ export function staffOptions() {
   return (state.profile.assignmentsList || []).map((a) => ({ subject: a.subject, key: classKey(a.class, a.arm) }));
 }
 const allClassKeys = () => { const s = state.school; return s.structure.classes.flatMap((c) => armsOf(c).map((a) => classKey(c.name, a))); };
-const myClassKeys = () => (isAdmin() ? allClassKeys() : [...new Set([...(state.profile.classKeys || []), state.profile.classTeacherKey].filter(Boolean))]);
+const myClassKeys = () => (isAdmin() ? allClassKeys() : [...new Set([...(state.profile.classKeys || []), state.profile.classTeacherKey].filter((k) => k && String(k).includes("|")))]);
 
 /** Class + subject chooser shared by the notes and assignments screens. */
 function picker(opts, onChange) {

@@ -8,7 +8,7 @@ import { schoolDaysUpTo, todayStr } from "../lib/attendance.js";
 import { promotionTarget } from "../lib/students.js";
 import { subjectsByLevel, unionSubjects } from "../lib/structure.js";
 import { DEFAULT_GRADES, DEFAULT_WEIGHTS, passMarkOf, withPassMark } from "../lib/scores.js";
-import { OYO_GRADES, OYO_REPORT } from "../lib/reportcard.js";
+import { OYO_GRADES, OYO_REPORT, rankAcrossArms } from "../lib/reportcard.js";
 import { DEFAULT_TUTOR_BANDS, DEFAULT_PRINCIPAL_BANDS, bandsFor, bandLine, parseBandLine } from "../lib/templates.js";
 import { validPhone } from "../lib/dates.js";
 import { pictureToDataUrl } from "../lib/image.js";
@@ -39,8 +39,8 @@ export async function teachersView(host) {
   const summary = (t) => { const ct = t.classTeacherKey ? `Class teacher: ${classLabel(t.classTeacherKey)}` : t.requested?.classTeacher ? `Asked to be class teacher: ${t.requested.classTeacher.class}${t.requested.classTeacher.arm}` : ""; const subs = (t.assignmentsList || t.requested?.assignments || []); const names = [...new Set(subs.map((a) => a.subject))]; return h("div", { class: "hint" }, [ct, names.length ? `Subjects: ${names.join(", ")}` : ""].filter(Boolean).join(" · ")); };
   function review(t) {
     const init = t.status === "pending" ? t.requested || {} : { classTeacher: t.classTeacher, assignments: t.assignmentsList };
-    const rp = rolePicker(structure, init); const out = h("p", { class: "form-msg error", hidden: true });
-    const save = async (status, close) => { const r = rp.get(); if (status === "active" && !r.classTeacher && !r.assignments.length) { out.textContent = "Give this teacher at least one role."; out.hidden = false; return; } try { await setTeacher(t.id, { status, ...(status === "active" ? r : { classTeacher: null, assignments: [] }) }); Object.assign(t, { status }); close("ok"); list = await listTeachers(); draw(); toast("Saved"); } catch (e) { out.textContent = friendlyAuthError(e); out.hidden = false; } };
+    const rp = rolePicker(structure, { ...init, group: rankAcrossArms(state.school) }); const out = h("p", { class: "form-msg error", hidden: true });
+    const save = async (status, close) => { const r = rp.get(); if (status === "active" && !r.classTeacher && !r.assignments.length) { out.textContent = "Give this teacher at least one role."; out.hidden = false; return; } try { await setTeacher(t.id, { status, structure, ...(status === "active" ? r : { classTeacher: null, assignments: [] }) }); Object.assign(t, { status }); close("ok"); list = await listTeachers(); draw(); toast("Saved"); } catch (e) { out.textContent = friendlyAuthError(e); out.hidden = false; } };
     formDialog(t.name, (close) => h("div", {}, h("p", { class: "hint" }, `${t.email} · ${t.phone}`), rp.el, out,
       h("div", { class: "dlg-actions" }, h("button", { class: "btn", onclick: () => close("no") }, "Close"),
         t.status === "active" ? h("button", { class: "btn btn-danger-quiet", onclick: () => save("suspended", close) }, "Suspend") : h("button", { class: "btn btn-danger-quiet", onclick: () => save("rejected", close) }, "Reject"),

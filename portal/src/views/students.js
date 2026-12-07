@@ -2,6 +2,7 @@ import { h, mount, toast, confirmDialog, formDialog, field, empty, skeleton, dow
 import { state, roleOf, effectiveSchoolId } from "../lib/store.js";
 import { watchStudents, addStudent, addStudents, updateStudent, bulkStudentAction, loadPrivate, issueAccessCode, revokeAccess, loadAccessCode, studentIdFor } from "../lib/data.js";
 import { STATUS, LEFT_REASONS, classKey, promotionTarget, findDuplicates, filterStudents, parseStudentRows, parseStudentTable, readStudentFile, TEMPLATE_HEADERS, makeAdmissionNo, makeAccessCode, normName } from "../lib/students.js";
+import { levelOf, isLevel, armKeysOf } from "../lib/scope.js";
 import { input, select, classPicker, allArms, classLabel, friendlyAuthError, loadNg } from "./common.js";
 import { FIELDS, fieldByKey, splitExtra } from "../lib/studentFields.js";
 import { armsOf } from "../lib/structure.js";
@@ -21,6 +22,9 @@ export function studentsView(host) {
   const teacherKeys = new Set(state.profile?.classKeys || []);
   const canAdd = isAdmin || Boolean(state.profile?.classTeacherKey);
   const addKeys = isAdmin ? null : state.profile?.classTeacherKey;
+  // A class teacher of a whole class (SS1) covers every arm; one of a single arm (SS1|Science) covers just that arm.
+  const wholeClass = Boolean(addKeys) && isLevel(addKeys); const ownsKey = (k) => !addKeys || (wholeClass ? levelOf(k) === addKeys : k === addKeys);
+  const armChoice = (value, blank) => select([...(blank ? [["", blank]] : []), ...armKeysOf(structure, addKeys).map((k) => [k, classLabel(k)])], value || (blank ? "" : armKeysOf(structure, addKeys)[0]));
 
   // Filter controls are built once, so typing in the search box is never interrupted by a redraw.
   const search = h("input", { type: "search", placeholder: "Search by name or admission number", "aria-label": "Search students", value: ui.q, oninput: (e) => { ui.q = e.target.value; ui.page = 0; clearTimeout(search.t); search.t = setTimeout(drawList, 150); } });
@@ -61,7 +65,7 @@ export function studentsView(host) {
         h("th", { scope: "row" }, h("span", { class: "avatar", "aria-hidden": "true" }, initials(s.name)), s.name, s.repeater ? h("span", { class: "tag tag-warn" }, "Repeater") : null),
         h("td", {}, classLabel(s.classKey || "")), h("td", {}, s.admissionNo),
         h("td", {}, h("span", { class: `tag tag-${s.deleted ? "err" : s.status}` }, s.deleted ? "Removed" : STATUS[s.status] || s.status), s.status === "left" && s.leftReason ? h("div", { class: "hint" }, s.leftReason + (s.leftOn ? ` (${showDate(s.leftOn)})` : "")) : null),
-        h("td", { class: "acts" }, h("button", { class: "btn btn-sm", type: "button", onclick: () => editDialog(s) }, "Open"), isAdmin || s.classKey === addKeys ? h("button", { class: "btn btn-sm", type: "button", onclick: () => goToProgress({ studentId: s.id, mode: "class", key: s.classKey }) }, "Progress") : null))))))
+        h("td", { class: "acts" }, h("button", { class: "btn btn-sm", type: "button", onclick: () => editDialog(s) }, "Open"), isAdmin || ownsKey(s.classKey) ? h("button", { class: "btn btn-sm", type: "button", onclick: () => goToProgress({ studentId: s.id, mode: "class", key: s.classKey }) }, "Progress") : null))))))
       : empty("No students match", ui.status === "active" && !all.length ? "Add students one by one or paste a list to get started." : "Try a different search or filter.");
     const pager = pages > 1 ? h("div", { class: "pager" }, h("button", { class: "btn btn-sm", disabled: ui.page === 0, onclick: () => { ui.page--; drawList(); } }, "Previous"), h("span", {}, `Page ${ui.page + 1} of ${pages} (${rows.length} students)`), h("button", { class: "btn btn-sm", disabled: ui.page >= pages - 1, onclick: () => { ui.page++; drawList(); } }, "Next")) : h("p", { class: "muted" }, `${rows.length} student${rows.length === 1 ? "" : "s"}`);
     mount(listHost, bar, table, pager);
@@ -95,12 +99,12 @@ export function studentsView(host) {
 
   function editDialog(s) {
     const isNew = !s; const keyDefault = ui.cls ? classKey(ui.cls, armsOf(structure.classes.find((c) => c.name === ui.cls))[0]) : "";
-    const mine = isNew || isAdmin || s.classKey === addKeys; // class teachers edit only their own class
-    const showPrivate = isAdmin || (isNew ? Boolean(addKeys) : s.classKey === addKeys);
+    const mine = isNew || isAdmin || ownsKey(s.classKey); // class teachers edit only their own class
+    const showPrivate = isAdmin || (isNew ? Boolean(addKeys) : ownsKey(s.classKey));
     const controls = []; const track = (el) => (controls.push(el), el);
     const name = track(input({ id: "n", value: s?.name || "" })); const gender = track(select([["M", "Male"], ["F", "Female"]], s?.gender || "M"));
     const adm = input({ id: "a", value: s?.admissionNo || "", disabled: !mine, placeholder: isNew ? "Leave blank to generate one" : "" });
-    const cp = addKeys ? h("input", { value: classLabel(addKeys), disabled: true, id: "cp" }) : track(classPicker(structure, s?.classKey || keyDefault));
+    const cp = addKeys && !wholeClass ? h("input", { value: classLabel(addKeys), disabled: true, id: "cp" }) : wholeClass ? track(armChoice(s?.classKey && ownsKey(s.classKey) ? s.classKey : "")) : track(classPicker(structure, s?.classKey || keyDefault));
     const rep = track(h("input", { type: "checkbox", checked: Boolean(s?.repeater) })); const yr = new Date().getFullYear(); const dob = track(dateSelect({ id: "d", label: "Date of birth", value: s?.dob || "", from: yr - 30, to: yr - 2 }));
     const statusSel = isAdmin && !isNew ? track(select(Object.entries(STATUS), s.status)) : null;
     const relOn = track(h("input", { type: "checkbox" })); const rel = track(select(["", "Christianity", "Islam", "Traditional", "Other", "Prefer not to say"], "")); rel.hidden = true; relOn.addEventListener("change", () => (rel.hidden = !relOn.checked));
@@ -141,7 +145,7 @@ export function studentsView(host) {
           key === "contact" ? h("div", { class: "field" }, h("label", { for: "ap" }, "Fill the name from the student's surname"), h("button", { id: "ap", class: "btn btn-sm", type: "button", onclick: () => (inputs.parentName.value = autoParent(name.value)) }, "Auto-fill")) : null));
     };
     formDialog(isNew ? "Add student" : s.name, (close) => h("form", { novalidate: true, onsubmit: async (e) => {
-      e.preventDefault(); out.hidden = true; const nm = normName(name.value); const key = addKeys || cp.value;
+      e.preventDefault(); out.hidden = true; const nm = normName(name.value); const key = addKeys && !wholeClass ? addKeys : cp.value;
       const fail = (t) => { out.textContent = t; out.className = "form-msg error"; out.hidden = false; out.scrollIntoView({ block: "nearest" }); };
       if (!nm) return fail("Enter the student's name (surname first)."); if (!key) return fail("Choose a class and arm.");
       if (dob.partial) return fail("Choose the day, month and year of the date of birth, or clear all three.");
@@ -186,7 +190,7 @@ export function studentsView(host) {
   }
 
   function bulkAddDialog() {
-    const cp = addKeys ? h("input", { value: classLabel(addKeys), disabled: true, "aria-label": "Class" }) : classPicker(structure, "", { blank: "Class and arm (used when the file has none)" });
+    const cp = addKeys && !wholeClass ? h("input", { value: classLabel(addKeys), disabled: true, "aria-label": "Class" }) : wholeClass ? armChoice("", "Arm (used when the file has none)") : classPicker(structure, "", { blank: "Class and arm (used when the file has none)" });
     const ta = h("textarea", { rows: 6, placeholder: "Or type or paste here, one student per line:\nADEBAYO Temitope, F\nBELLO Aminat, F, 2026/00123, R", "aria-label": "Student list" });
     let fileRows = null; const info = h("div", { class: "fileinfo", hidden: true, "aria-live": "polite" });
     const out = h("p", { class: "form-msg", role: "alert", hidden: true });
@@ -207,10 +211,10 @@ export function studentsView(host) {
     const validKey = (c, a) => structure.classes.some((x) => x.name === c && armsOf(x).includes(a || "")) ? classKey(c, a || "") : "";
     formDialog("Add many students", (close) => h("form", { novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); out.hidden = true; const rows = rowsNow(); if (!rows.length) return fail("Choose a file or type at least one name.");
-      const dlg = addKeys || cp.value; const taken = new Set(all.map((x) => x.admissionNo)); const list = [], skipped = [], wrongClass = [];
+      const dlg = addKeys && !wholeClass ? addKeys : cp.value; const taken = new Set(all.map((x) => x.admissionNo)); const list = [], skipped = [], wrongClass = [];
       for (const r of rows) {
         const key = (r.class ? validKey(r.class, r.arm) : "") || dlg;
-        if (!key) { wrongClass.push(r.name); continue; } if (addKeys && key !== addKeys) { wrongClass.push(r.name); continue; }
+        if (!key) { wrongClass.push(r.name); continue; } if (addKeys && !ownsKey(key)) { wrongClass.push(r.name); continue; }
         if (r.admissionNo && taken.has(r.admissionNo)) { skipped.push(r.name); continue; }
         const adm = r.admissionNo || makeAdmissionNo(taken); taken.add(adm); const [c, a] = key.split("|");
         const { student: stuX, priv: privX } = splitExtra(r.extra || {}); if (stuX.category) stuX.category = (structure.departments || []).find((d) => d.toLowerCase() === stuX.category.toLowerCase()) || stuX.category;
