@@ -2,7 +2,7 @@ import { h, mount, toast, empty, skeleton, confirmDialog, formDialog } from "../
 import { state, roleOf } from "../lib/store.js";
 import { studentsOnce, listSheets, allSheets, publishTerm, setPublished, loadTerm, exportCollection, loadRemarks, termId } from "../lib/data.js";
 import { isEnrolled } from "../lib/students.js";
-import { buildClassCards, ordinal } from "../lib/reportcard.js";
+import { buildClassCards, ordinal, rankAcrossArms } from "../lib/reportcard.js";
 import { LBL } from "../lib/scores.js";
 import { termSummary, todayStr, parseD, addDays, dstr } from "../lib/attendance.js";
 import { classPicker, select, classLabel, friendlyAuthError } from "./common.js";
@@ -27,11 +27,15 @@ async function holidayMap() { const m = {}; try { (await exportCollection("holid
 export async function compileCards(key, term) {
   const s = state.school; const session = s.current.session;
   const [all, termInfo, holidays] = await Promise.all([studentsOnce(), loadTerm(session, term).catch(() => null), holidayMap()]);
-  const roster = all.filter((x) => isEnrolled(x) && (!key || x.classKey === key));
-  const sheets = key ? await listSheets(session, key) : await allSheets(session);
+  const across = rankAcrossArms(s); const level = key ? String(key).split("|")[0] : "";
+  // Ranking uses the whole class (all arms) when the admin has chosen that; the cards returned are still only for the chosen arm.
+  const ranked = all.filter((x) => isEnrolled(x) && (!key || (across ? x.class === level : x.classKey === key)));
+  const roster = ranked.filter((x) => !key || x.classKey === key);
+  const sheets = key && !across ? await listSheets(session, key) : (await allSheets(session)).filter((sh) => !key || String(sh.classKey).split("|")[0] === level);
   const remarks = await loadRemarks(session, term, key || null).catch(() => ({}));
   const attendance = {}; for (const k of [...new Set(roster.map((x) => x.classKey))]) Object.assign(attendance, await attendanceFor(k, session, term, roster.filter((x) => x.classKey === k), termInfo, holidays));
-  const cards = buildClassCards({ roster, sheets, term, session, school: { ...s, id: s.id }, nextTermBegins: termInfo?.nextTermBegins || "", attendance, remarks });
+  const all2 = buildClassCards({ roster: ranked, sheets, term, session, school: { ...s, id: s.id }, nextTermBegins: termInfo?.nextTermBegins || "", attendance, remarks });
+  const cards = key ? all2.filter((c) => c.classKey === key) : all2;
   return { cards, remarks, roster };
 }
 

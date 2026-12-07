@@ -43,21 +43,23 @@ const orderSubjects = (list) => [...new Set(list)].sort((a, b) => (isCore(b) - i
  * One card per enrolled student for the given term.
  * attendance: { studentId: { opened, present } } (marks, two per school day). remarks: { studentId: { ratings, tutorComment, principalComment, tutorName } }.
  */
+/** True when students of different arms (Science, Arts, Commercial) of one class are ranked together. On unless the admin turns it off. */
+export const rankAcrossArms = (school) => school?.report?.rankAcrossArms !== false;
 export function buildClassCards({ roster, sheets, term, session, school, nextTermBegins = "", attendance = {}, remarks = {}, today }) {
   const w = school.scoring?.weights || DEFAULT_WEIGHTS, grades = school.scoring?.grades || DEFAULT_GRADES, rep = school.report || {};
   const final = term === 3; const maxEach = w.a + w.b + w.c + w.e; const out = [];
-  const byClass = {}; roster.forEach((s) => (byClass[s.classKey] ||= []).push(s));
+  const across = rankAcrossArms(school); const byClass = {}; roster.forEach((s) => (byClass[across ? s.class : s.classKey] ||= []).push(s));
   const stateName = String(school.state || "").replace(/\s+State$/i, "");
   const heading = rep.heading || (stateName ? `${stateName.toUpperCase()} STATE MINISTRY OF EDUCATION` : "");
   const subheading = rep.subheading || [school.name, school.address].filter(Boolean).join(", ").toUpperCase();
   for (const [key, list0] of Object.entries(byClass)) {
     const list = list0.slice().sort((a, b) => a.name.localeCompare(b.name)); const cls = list[0].class;
-    const classSheets = sheets.filter((sh) => sh.classKey === key);
+    const classSheets = sheets.filter((sh) => (across ? String(sh.classKey).split("|")[0] === cls : sh.classKey === key));
     const subjects = orderSubjects([...subjectsForClass(school.structure, cls), ...classSheets.map((sh) => sh.subject)]);
-    const models = new Map(classSheets.map((sh) => [sh.subject, toSheetModel(sh, list)]));
+    const models = new Map(classSheets.map((sh) => [`${sh.classKey}|${sh.subject}`, toSheetModel(sh, list)]));
     const cards = list.map((stu, idx) => {
       const rows = subjects.map((subject, i) => {
-        const c = models.get(subject); const x = c ? calc(c, term, stu.id, w) : null;
+        const c = models.get(`${stu.classKey}|${subject}`); const x = c ? calc(c, term, stu.id, w) : null;
         if (!x) return { sn: i + 1, subject, offered: false, ca: 0, exam: 0, total: 0, t2: 0, t1: 0, avg: 0, grade: "NA", remark: final ? "NA" : "NOT APPLICABLE" };
         const row = { sn: i + 1, subject, offered: true, ca: x.a + x.b + x.c, exam: x.ex, total: x.t, t2: 0, t1: 0, avg: 0 };
         let value = x.t;
@@ -68,7 +70,7 @@ export function buildClassCards({ roster, sheets, term, session, school, nextTer
       const at = attendance[stu.id] || {}; const rm = remarks[stu.id] || {}; const ratings = rm.ratings || {};
       const block = (items) => { const list2 = items.map(([k, label]) => ({ label, rating: ratings[k] || 0, text: ratingText(ratings[k]) })); const rated = list2.filter((i) => i.rating); return { items: list2, total: rated.length * 5, obtained: rated.reduce((p, i) => p + i.rating, 0) }; };
       return {
-        schoolId: school.id || "", classKey: key, term, termName: TERM_NAME[term], session, final, studentId: stu.id, pct: { ca: w.a + w.b + w.c, exam: w.e },
+        schoolId: school.id || "", classKey: stu.classKey, term, termName: TERM_NAME[term], session, final, studentId: stu.id, pct: { ca: w.a + w.b + w.c, exam: w.e },
         header: { heading, subheading, footerCredit: rep.footerCredit || "" },
         student: { sn: idx + 1, name: stu.name, gender: stu.gender === "F" ? "FEMALE" : stu.gender === "M" ? "MALE" : "", admissionNo: stu.admissionNo || "", className: cardClassName(cls) + (stu.arm ? ` ${stu.arm}` : ""), classCategory: stu.category || ((school.structure?.departments || []).some((d) => d.toLowerCase() === String(stu.arm || "").toLowerCase()) ? stu.arm : ""), age: ageOn(stu.dob, today || new Date().toISOString().slice(0, 10)) },
         counts: { offered: offered.length, passed: offered.filter((r) => !r.failing).length, failed: offered.filter((r) => r.failing).length, classSize: list.length, position: 0 },
