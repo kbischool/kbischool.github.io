@@ -8,7 +8,7 @@ const sheets = [
   { subject: "Biology", classKey: "SS1|", session: "2026/2027", bonus: false, scores: { 1: { a: e(18, 45), b: e(15, 30) }, 2: { a: e(21, 55), b: e(15, 33) } } },
 ];
 vi.mock("../src/lib/data.js", () => ({
-  watchStudents: (cb) => { cb(roster); return () => {}; }, studentsOnce: async () => roster, listSheets: async () => sheets, loadSheet: async (s, subject) => sheets.find((x) => x.subject === subject), loadRemarks: async () => ({}),
+  watchStudents: (cb) => { cb(roster); return () => {}; }, studentsOnce: async () => roster, listSheets: async () => sheets, allSheets: async () => sheets, loadSheet: async (s, subject) => sheets.find((x) => x.subject === subject), loadRemarks: async () => ({}),
   loadTerm: async () => null, exportCollection: async () => [], loadStudentAttendance: async () => ({ d: { "2026-09-14": 3, "2026-09-15": 1 }, od: { 2: ["2026-09-14", "2026-09-15", "2026-09-16"] } }),
 }));
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));

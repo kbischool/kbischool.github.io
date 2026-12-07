@@ -1,8 +1,8 @@
 import { h, mount, empty, skeleton } from "../lib/dom.js";
 import { state, roleOf } from "../lib/store.js";
-import { studentsOnce, listSheets, loadSheet, loadRemarks, loadTerm, exportCollection, loadStudentAttendance } from "../lib/data.js";
+import { studentsOnce, listSheets, allSheets, loadSheet, loadRemarks, loadTerm, exportCollection, loadStudentAttendance } from "../lib/data.js";
 import { isEnrolled, classKey as makeKey } from "../lib/students.js";
-import { buildClassCards } from "../lib/reportcard.js";
+import { buildClassCards, rankAcrossArms } from "../lib/reportcard.js";
 import { calc, LBL, ord } from "../lib/scores.js";
 import { toSheetModel } from "../lib/reports.js";
 import { lineChart, barChart, sparkline } from "../lib/charts.js";
@@ -64,8 +64,10 @@ export function subjectStudentPanel({ name, subject, group, row }) {
 
 async function classData(key, upTo) {
   const s = state.school; const session = s.current.session;
-  const roster = (await studentsOnce()).filter((x) => isEnrolled(x) && x.classKey === key); const sheets = await listSheets(session, key);
-  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await loadRemarks(session, t, key).catch(() => ({})); byTerm[t] = buildClassCards({ roster, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }); }
+  const across = rankAcrossArms(s); const level = String(key).split("|")[0];
+  const ranked = (await studentsOnce()).filter((x) => isEnrolled(x) && (across ? x.class === level : x.classKey === key)); const roster = ranked.filter((x) => x.classKey === key);
+  const sheets = across ? (await allSheets(session)).filter((sh) => String(sh.classKey).split("|")[0] === level) : await listSheets(session, key);
+  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await loadRemarks(session, t, key).catch(() => ({})); byTerm[t] = buildClassCards({ roster: ranked, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }).filter((c) => c.classKey === key); }
   return { roster, byTerm };
 }
 async function classWeeklyAttendance(key, roster, term) {
