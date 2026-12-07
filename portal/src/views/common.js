@@ -25,7 +25,9 @@ export function classPicker(structure, value, { blank = "Choose class and arm" }
  * get() returns { classTeacher: {class, arm}|null, assignments: [{subject, class, arm}] }.
  */
 export function rolePicker(structure, init = {}) {
-  const ctSel = classPicker(structure, init.classTeacher ? classKey(init.classTeacher.class, init.classTeacher.arm) : "", { blank: "Not a class teacher" });
+  // With the school's "treat each class as one group" switch on, a class teacher is chosen for the whole class (SS1), not one arm.
+  const levels = [...new Set(allArms(structure).map((c) => c.cls))]; const ct0 = init.classTeacher;
+  const ctSel = init.group ? select([["", "Not a class teacher"], ...levels.map((l) => [l, `${l} (all arms)`])], ct0 ? ct0.class : "") : classPicker(structure, ct0 ? classKey(ct0.class, ct0.arm) : "", { blank: "Not a class teacher" });
   const pairs = new Set((init.assignments || []).map((a) => `${a.subject}@@${classKey(a.class, a.arm)}`));
   const subjects = allSubjects(structure); const boxes = new Map(); const counts = new Map();
   const refresh = (sub) => { const n = [...pairs].filter((p) => p.startsWith(sub + "@@")).length; counts.get(sub).textContent = n ? `${n} class${n === 1 ? "" : "es"} selected` : ""; };
@@ -51,12 +53,12 @@ export function rolePicker(structure, init = {}) {
     h("p", { class: "hint" }, "These were selected earlier, but the school does not teach the subject in that class. Untick any that are wrong."),
     orphans.map((p) => { const [sub, k] = p.split("@@"); return check(`${sub}, ${classLabel(k)}`, true, (e) => { e.target.checked ? pairs.add(p) : pairs.delete(p); }).el; })) : null;
   const q = h("input", { type: "search", placeholder: "Find a subject", "aria-label": "Find a subject", oninput: (e) => { const v = e.target.value.toLowerCase(); items.forEach((d) => (d.hidden = v && !d.dataset.name.includes(v))); } });
-  const el = h("div", {}, field("Class teacher for", ctSel, "Takes the daily attendance register for this class and arm. Leave as it is if you are not a class teacher."),
+  const el = h("div", {}, field("Class teacher for", ctSel, init.group ? "Takes the daily attendance register and the report cards for the whole class, whatever the arm. Leave as it is if you are not a class teacher." : "Takes the daily attendance register for this class and arm. Leave as it is if you are not a class teacher."),
     h("fieldset", { class: "fs" }, h("legend", {}, "Subjects you teach"), h("p", { class: "hint" }, "Open a subject and tick only the classes where you teach it. JSS and SS subjects are listed separately."), orphanBox, q, h("div", { class: "subj-list" }, items)));
   const get = () => {
     const [c, a] = ctSel.value ? ctSel.value.split("|") : [];
     const assignments = [...pairs].map((p) => { const [subject, k] = p.split("@@"); const { cls, arm } = splitKey(k); return { subject, class: cls, arm }; });
-    return { classTeacher: c ? { class: c, arm: a } : null, assignments };
+    return { classTeacher: c ? (init.group ? { class: c, arm: "", whole: true } : { class: c, arm: a }) : null, assignments };
   };
   return { el, get };
 }

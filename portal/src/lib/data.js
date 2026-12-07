@@ -3,6 +3,7 @@ import { db, auth } from "./firebase.js";
 import { state, effectiveSchoolId } from "./store.js";
 import { classKey } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
+import { armKeysOf } from "./scope.js";
 import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, FieldPath, deleteField,
@@ -183,10 +184,12 @@ export async function loadPrivate(id) { try { const s = await getDoc(ref(sp(`stu
 // ---- teachers ----
 export async function listTeachers() { const s = await getDocs(query(col("users"), where("schoolId", "==", effectiveSchoolId()), where("role", "==", "teacher"))); return s.docs.map((d) => ({ id: d.id, ...d.data() })); }
 /** Approve or update a teacher. assignments: [{subject, class, arm}], classTeacher: {class, arm} | null. */
-export async function setTeacher(uid, { status, classTeacher, assignments }) {
+export async function setTeacher(uid, { status, classTeacher, assignments, structure }) {
   const classKeys = new Set(); (assignments || []).forEach((a) => classKeys.add(classKey(a.class, a.arm)));
-  const ct = classTeacher ? classKey(classTeacher.class, classTeacher.arm) : null; if (ct) classKeys.add(ct);
-  await updateDoc(ref(`users/${uid}`), { status, classTeacherKey: ct, classTeacher: classTeacher || null, assignmentsList: assignments || [], assignments: (assignments || []).map((a) => `${a.subject}|${classKey(a.class, a.arm)}`), classKeys: [...classKeys] });
+  // A class teacher of a whole class (e.g. SS1) is saved with the level as the key and every arm listed, so they can see all of it.
+  const whole = Boolean(classTeacher?.whole); const armKeys = whole ? armKeysOf(structure || { classes: [] }, classTeacher.class) : [];
+  const ct = classTeacher ? (whole ? classTeacher.class : classKey(classTeacher.class, classTeacher.arm)) : null; if (ct) (whole ? armKeys : [ct]).forEach((k) => classKeys.add(k));
+  await updateDoc(ref(`users/${uid}`), { status, classTeacherKey: ct, classTeachKeys: armKeys, classTeacher: classTeacher || null, assignmentsList: assignments || [], assignments: (assignments || []).map((a) => `${a.subject}|${classKey(a.class, a.arm)}`), classKeys: [...classKeys] });
   await audit("teacher_update", `users/${uid}`, { status, classTeacher: ct, count: (assignments || []).length });
 }
 
@@ -219,6 +222,17 @@ export function watchAttendance(key, from, to, cb) {
   return onSnapshot(query(col(sp("attendance")), where("classKey", "==", key), where("date", ">=", from), where("date", "<=", to)), (s) => {
     const m = {}; s.docs.forEach((d) => { const x = d.data(); m[x.date] = x.marks || {}; }); cb(m);
   }, () => cb(null));
+}
+/** One register over several arms: joins each arm's days into one map (a student is in only one arm, so marks never clash). */
+export function watchAttendanceMany(keys, from, to, cb) {
+  const parts = {}; const push = () => { const m = {}; Object.values(parts).forEach((p) => Object.entries(p).forEach(([d, marks]) => (m[d] = { ...m[d], ...marks }))); cb(m, parts); };
+  const offs = keys.map((k) => watchAttendance(k, from, to, (m) => { parts[k] = m || {}; push(); }));
+  return () => offs.forEach((f) => f());
+}
+export function watchAbsenceNotesMany(keys, cb) {
+  const parts = {}; const push = () => cb(Object.assign({}, ...Object.values(parts)));
+  const offs = keys.map((k) => watchAbsenceNotes(k, (m) => { parts[k] = m || {}; push(); }));
+  return () => offs.forEach((f) => f());
 }
 export async function saveAttendanceDay(key, date, marks, meta) {
   await setDoc(ref(sp(`attendance/${attId(key, date)}`)), { classKey: key, date, marks, ...meta, schoolId: effectiveSchoolId(), updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid });
