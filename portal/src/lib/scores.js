@@ -8,6 +8,15 @@ export const DEFAULT_WEIGHTS = { a: 10, b: 10, c: 10, e: 70, at: 5, tb: 5, nb: 5
 export const DEFAULT_GRADES = [
   { min: 70, g: "A" }, { min: 60, g: "B" }, { min: 50, g: "C" }, { min: 45, g: "D" }, { min: 40, g: "E" }, { min: 0, g: "F" },
 ];
+/** The mark from which a subject counts as passed: the start of the lowest passing grade. Marks below it are a fail. */
+export const passMarkOf = (grades = DEFAULT_GRADES) => { const g = [...grades].sort((a, b) => b.min - a.min); return g.length > 1 ? g[g.length - 2].min : 0; };
+/** Sets the pass mark by moving the start of the lowest passing grade, so the grade table and the pass mark never disagree. */
+export function withPassMark(grades, mark) {
+  const g = [...grades].sort((a, b) => b.min - a.min); if (g.length < 2) return g;
+  const fail = g[g.length - 1]; const pass = g.slice(0, -1); const above = pass.filter((b) => b.min >= mark), below = pass.filter((b) => b.min < mark);
+  if (below.length) return [...above, { ...below[0], min: mark }, fail];
+  above[above.length - 1] = { ...above[above.length - 1], min: mark }; return [...above, fail];
+}
 export const LBL = { 1: "1st term", 2: "2nd term", 3: "3rd term" };
 export const num = (v) => (v === undefined || v === null || v === "") ? 0 : +v;
 
