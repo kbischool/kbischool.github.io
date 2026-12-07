@@ -5,7 +5,7 @@ import { isEnrolled } from "../lib/students.js";
 import { buildClassCards, ordinal, rankAcrossArms } from "../lib/reportcard.js";
 import { LBL } from "../lib/scores.js";
 import { termSummary, todayStr, parseD, addDays, dstr } from "../lib/attendance.js";
-import { classPicker, select, classLabel, friendlyAuthError } from "./common.js";
+import { classPicker, select, classLabel, allArms, friendlyAuthError } from "./common.js";
 import { printNodes } from "./scores.js";
 import { renderReportCard, remarksDialog, applyTemplatesDialog } from "./reportcard.js";
 
@@ -28,14 +28,12 @@ export async function compileCards(key, term) {
   const s = state.school; const session = s.current.session;
   const [all, termInfo, holidays] = await Promise.all([studentsOnce(), loadTerm(session, term).catch(() => null), holidayMap()]);
   const across = rankAcrossArms(s); const level = key ? String(key).split("|")[0] : "";
-  // Ranking uses the whole class (all arms) when the admin has chosen that; the cards returned are still only for the chosen arm.
-  const ranked = all.filter((x) => isEnrolled(x) && (!key || (across ? x.class === level : x.classKey === key)));
-  const roster = ranked.filter((x) => !key || x.classKey === key);
+  // When arms are ranked together, a whole class (SS1) is compiled at once: every arm is listed and ranked against the rest.
+  const roster = all.filter((x) => isEnrolled(x) && (!key || (across ? x.class === level : x.classKey === key)));
   const sheets = key && !across ? await listSheets(session, key) : (await allSheets(session)).filter((sh) => !key || String(sh.classKey).split("|")[0] === level);
-  const remarks = await loadRemarks(session, term, key || null).catch(() => ({}));
+  const remarks = await loadRemarks(session, term, key && !across ? key : null).catch(() => ({}));
   const attendance = {}; for (const k of [...new Set(roster.map((x) => x.classKey))]) Object.assign(attendance, await attendanceFor(k, session, term, roster.filter((x) => x.classKey === k), termInfo, holidays));
-  const all2 = buildClassCards({ roster: ranked, sheets, term, session, school: { ...s, id: s.id }, nextTermBegins: termInfo?.nextTermBegins || "", attendance, remarks });
-  const cards = key ? all2.filter((c) => c.classKey === key) : all2;
+  const cards = buildClassCards({ roster, sheets, term, session, school: { ...s, id: s.id }, nextTermBegins: termInfo?.nextTermBegins || "", attendance, remarks });
   return { cards, remarks, roster };
 }
 
@@ -43,7 +41,8 @@ export async function reportsView(host) {
   stopReports(); const s = state.school, admin = roleOf() === "owner" || roleOf() === "admin"; const session = s.current.session;
   const ui = { key: admin ? "" : state.profile.classTeacherKey, term: s.current.term };
   if (!admin && !ui.key) return mount(host, h("h1", {}, "Report cards"), empty("Class teachers only", "Full-term report cards are available to the class teacher and the school admin."));
-  const picker = admin ? classPicker(s.structure, "", { blank: "Choose a class" }) : null; const body = h("div", {});
+  const levels = [...new Set(allArms(s.structure).map((c) => c.cls))];
+  const picker = admin ? (rankAcrossArms(s) ? select([["", "Choose a class"], ...levels.map((l) => [l, `${l} (all arms)`])], "") : classPicker(s.structure, "", { blank: "Choose a class" })) : null; const body = h("div", {});
   const termSel = select([["1", "1st term"], ["2", "2nd term"], ["3", "3rd term"]], String(ui.term), { "aria-label": "Term", onchange: (e) => { ui.term = +e.target.value; load(); } });
   if (picker) picker.addEventListener("change", () => { ui.key = picker.value; load(); });
   const termInfo = await loadTerm(session, s.current.term).catch(() => null); const pubBox = h("div", { class: "card" });
@@ -78,7 +77,7 @@ export async function reportsView(host) {
         missing ? h("p", { class: "banner banner-info" }, `${missing} student${missing === 1 ? " has" : "s have"} no conduct ratings yet. Use "Apply templates" to fill the class, or open "Conduct and comments" for each student.`) : null,
         h("div", { class: "toolbar" }, h("label", { class: "chk" }, all, "Tick all"), count),
         h("div", { class: "list" }, cards.map((c) => h("div", { class: "row-card" }, h("label", { class: "chk" }, h("input", { type: "checkbox", class: "pick-row", "aria-label": `Tick ${c.student.name}`, onchange: (e) => { e.target.checked ? picked.add(c.studentId) : picked.delete(c.studentId); count.textContent = `${picked.size} ticked`; } })),
-          h("div", { class: "grow" }, h("strong", {}, c.student.name), h("div", { class: "hint" }, c.counts.offered ? `${c.totals.percent}% · position ${ordinal(c.counts.position)} of ${c.counts.classSize}` : "No scores yet", c.affective.obtained ? ` · conduct ${c.affective.obtained}/${c.affective.total}` : " · no conduct ratings")),
+          h("div", { class: "grow" }, h("strong", {}, c.student.name), h("div", { class: "hint" }, `${c.student.className} · `, c.counts.offered ? `${c.totals.percent}% · position ${ordinal(c.counts.position)} of ${c.counts.classSize}` : "No scores yet", c.affective.obtained ? ` · conduct ${c.affective.obtained}/${c.affective.total}` : " · no conduct ratings")),
           h("div", { class: "stack-row" }, h("button", { class: "btn btn-sm", onclick: () => remarksDialog({ student: byId.get(c.studentId), card: c, existing: remarks[c.studentId], session, term: ui.term, school: s, onSaved: load }) }, "Conduct and comments"), h("button", { class: "btn btn-sm btn-primary", onclick: () => showCard(c) }, "View card"))))));
     } catch (e) { mount(body, empty("Cannot load report cards", friendlyAuthError(e))); }
   }
