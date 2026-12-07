@@ -22,7 +22,7 @@ it("choose a class, then a subject of that class; tap a student to open the entr
   const host = document.createElement("div"); document.body.append(host); await scoresView(host); await tick();
   // two steps: tap a class chip, then one of that class's subjects (never one long list of every class and subject)
   const chips = (label) => [...host.querySelectorAll(`[aria-label="${label}"] button`)];
-  expect(chips("Class").map((b) => b.textContent)).toEqual(["SS2 A", "JSS3 A"]); expect(chips("Subject").map((b) => b.textContent)).toEqual(["Mathematics", "Biology"]);
+  expect(chips("Class").map((b) => b.textContent)).toEqual(["SS2", "JSS3"]); expect(chips("Subject").map((b) => b.textContent)).toEqual(["Mathematics", "Biology"]);
   chips("Class")[1].click(); await tick(); expect(chips("Subject").map((b) => b.textContent)).toEqual(["Basic Science"]); expect(host.querySelectorAll(".srow2").length).toBe(1);
   chips("Class")[0].click(); await tick(); expect(chips("Subject")[0].getAttribute("aria-selected")).toBe("true");
   const rows = host.querySelectorAll(".srow2"); expect(rows.length).toBe(3);

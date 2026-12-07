@@ -3,6 +3,7 @@ import { state, roleOf } from "../lib/store.js";
 import { studentsOnce, listSheets, allSheets, loadSheet, loadRemarks, loadTerm, exportCollection, loadStudentAttendance } from "../lib/data.js";
 import { isEnrolled, classKey as makeKey } from "../lib/students.js";
 import { buildClassCards, rankAcrossArms } from "../lib/reportcard.js";
+import { levelOf, isLevel, inScope, loadScopedSheet, armKeysOf } from "../lib/scope.js";
 import { calc, LBL, ord } from "../lib/scores.js";
 import { toSheetModel } from "../lib/reports.js";
 import { lineChart, barChart, sparkline } from "../lib/charts.js";
@@ -64,17 +65,16 @@ export function subjectStudentPanel({ name, subject, group, row }) {
 
 async function classData(key, upTo) {
   const s = state.school; const session = s.current.session;
-  const across = rankAcrossArms(s); const level = String(key).split("|")[0];
-  const ranked = (await studentsOnce()).filter((x) => isEnrolled(x) && (across ? x.class === level : x.classKey === key)); const roster = ranked.filter((x) => x.classKey === key);
-  const sheets = across ? (await allSheets(session)).filter((sh) => String(sh.classKey).split("|")[0] === level) : await listSheets(session, key);
-  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await loadRemarks(session, t, key).catch(() => ({})); byTerm[t] = buildClassCards({ roster: ranked, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }).filter((c) => c.classKey === key); }
+  const whole = isLevel(key); const across = whole || rankAcrossArms(s); const level = levelOf(key);
+  const ranked = (await studentsOnce()).filter((x) => isEnrolled(x) && (across ? x.class === level : x.classKey === key)); const roster = whole ? ranked : ranked.filter((x) => x.classKey === key);
+  const sheets = across ? (await allSheets(session)).filter((sh) => levelOf(sh.classKey) === level) : await listSheets(session, key);
+  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await loadRemarks(session, t, whole ? null : key).catch(() => ({})); byTerm[t] = buildClassCards({ roster: ranked, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }).filter((c) => whole || c.classKey === key); }
   return { roster, byTerm };
 }
 async function classWeeklyAttendance(key, roster, term) {
   const s = state.school; const info = await loadTerm(s.current.session, term).catch(() => null); if (!info?.startDate) return null;
   const { getDocs, query, where, collection } = await import("firebase/firestore"); const { db } = await import("../lib/firebase.js"); const weeks = info.weeks || 13;
-  const end = dstr(addDays(parseD(info.startDate), weeks * 7 - 1)); const snap = await getDocs(query(collection(db, `schools/${s.id}/attendance`), where("classKey", "==", key), where("date", ">=", info.startDate), where("date", "<=", end)));
-  const att = {}; snap.docs.forEach((d) => (att[d.data().date] = d.data().marks || {})); const hol = {}; (await exportCollection("holidays").catch(() => [])).forEach((d) => (hol[d.id] = { label: d.reason }));
+  const end = dstr(addDays(parseD(info.startDate), weeks * 7 - 1)); const att = {}; for (const k of isLevel(key) ? armKeysOf(s.structure, key) : [key]) { const snap = await getDocs(query(collection(db, `schools/${s.id}/attendance`), where("classKey", "==", k), where("date", ">=", info.startDate), where("date", "<=", end))); snap.docs.forEach((d) => (att[d.data().date] = { ...att[d.data().date], ...(d.data().marks || {}) })); } const hol = {}; (await exportCollection("holidays").catch(() => [])).forEach((d) => (hol[d.id] = { label: d.reason }));
   const labels = [], values = []; for (let w = 1; w <= weeks; w++) { const sum = weekSummary({ students: roster.map((r) => ({ id: r.id, name: r.name, gender: r.gender })), attendance: att, holidays: hol, termStart: info.startDate, week: w, today: todayStr() }); if (sum.schoolDays) { labels.push(`Wk ${w}`); values.push(Math.round(sum.pct * 10) / 10); } }
   return values.length ? { labels, values } : null;
 }
@@ -98,10 +98,10 @@ function classDashboard(host, key, onStudent) {
   }).catch((e) => mount(host, empty("Cannot load progress", friendlyAuthError(e))));
 }
 
-function subjectDashboard(host, subject, key, onStudent) {
+function subjectDashboard(host, subject, key, onStudent, keys) {
   const s = state.school; const w = s.scoring.weights; mount(host, skeleton(5));
-  Promise.all([studentsOnce(), loadSheet(s.current.session, subject, key)]).then(([all, sheet]) => {
-    const roster = all.filter((x) => isEnrolled(x) && x.classKey === key); const model = toSheetModel(sheet || { subject, scores: {} }, roster); const g = subjectGroup(model, roster, { calc, weights: w });
+  Promise.all([studentsOnce(), loadScopedSheet(loadSheet, s.current.session, subject, key, keys, s.structure)]).then(([all, sheet]) => {
+    const roster = all.filter((x) => isEnrolled(x) && inScope(x, key, keys)); const model = toSheetModel(sheet || { subject, scores: {} }, roster); const g = subjectGroup(model, roster, { calc, weights: w });
     if (!g.latest) return mount(host, empty("No scores yet", `${subject} scores for ${classLabel(key)} appear here as soon as they are entered.`));
     const cur = g.terms[g.latest - 1];
     mount(host, h("div", { class: "kpis" }, kpi("Students scored", `${cur.n}`, g.notScored ? `${g.notScored} not scored yet` : "everyone"), kpi(`Class average, ${LBL[g.latest]}`, String(cur.avg), `Highest ${cur.max} · lowest ${cur.min}`), kpi("Passed (40+)", `${cur.pass}%`), kpi("Need attention", String(g.atRisk.length), "below 40")),
@@ -124,8 +124,12 @@ export function goToProgress({ studentId, mode = "class", subject = "", key = ""
 export async function progressView(host) {
   const s = state.school; const admin = roleOf() === "owner" || roleOf() === "admin"; const p = state.profile;
   const options = []; // what this person may track
-  if (admin) { for (const c of s.structure.classes) for (const a of armsOf(c)) options.push({ type: "class", key: makeKey(c.name, a), label: `${classLabel(makeKey(c.name, a))}: whole class` }); }
-  else { if (p.classTeacherKey) options.push({ type: "class", key: p.classTeacherKey, label: `My class: ${classLabel(p.classTeacherKey)}` }); for (const a of p.assignmentsList || []) options.push({ type: "subject", key: makeKey(a.class, a.arm), subject: a.subject, label: `${a.subject}, ${classLabel(makeKey(a.class, a.arm))}` }); }
+  const group = rankAcrossArms(s); const lab = (k) => (isLevel(k) ? k : classLabel(k));
+  if (admin) { for (const c of s.structure.classes) { if (group) options.push({ type: "class", key: c.name, label: `${c.name}: whole class` }); else for (const a of armsOf(c)) options.push({ type: "class", key: makeKey(c.name, a), label: `${classLabel(makeKey(c.name, a))}: whole class` }); } }
+  else {
+    if (p.classTeacherKey) { const k = group ? levelOf(p.classTeacherKey) : p.classTeacherKey; options.push({ type: "class", key: k, label: `My class: ${lab(k)}` }); }
+    for (const a of p.assignmentsList || []) { const k = group ? a.class : makeKey(a.class, a.arm); const ak = makeKey(a.class, a.arm); const ex = options.find((o) => o.type === "subject" && o.key === k && o.subject === a.subject); if (ex) ex.keys.push(ak); else options.push({ type: "subject", key: k, keys: [ak], subject: a.subject, label: `${a.subject}, ${lab(k)}` }); }
+  }
   if (!options.length) return mount(host, h("h1", {}, "Progress"), empty("Nothing to track yet", "You will see your classes and subjects here once the school admin has assigned them."));
   const jump = (() => { try { const j = JSON.parse(sessionStorage.getItem("tb-progress") || "null"); sessionStorage.removeItem("tb-progress"); return j; } catch { return null; } })();
   const id = (o) => `${o.type}:${o.key}:${o.subject || ""}`; let cur = options.find((o) => jump && o.type === jump.mode && o.key === jump.key && (o.subject || "") === (jump.subject || "")) || options.find((o) => id(o) === localStorage.getItem("tb-progress-pick")) || options[0];
@@ -146,11 +150,11 @@ export async function progressView(host) {
   }
   function show() {
     const mode = admin ? (subjSel.value ? "subject" : "class") : cur.type;
-    if (mode === "class") classDashboard(body, cur.key, openStudent); else subjectDashboard(body, admin ? subjSel.value : cur.subject, cur.key, openStudent);
+    if (mode === "class") classDashboard(body, cur.key, openStudent); else subjectDashboard(body, admin ? subjSel.value : cur.subject, cur.key, openStudent, admin ? null : cur.keys);
   }
   if (jump?.studentId) {
     const mode = admin ? (jump.mode === "subject" ? "subject" : "class") : cur.type;
-    if (mode === "class") classData(cur.key, s.current.term).then(({ byTerm }) => openStudent(jump.studentId, byTerm)); else Promise.all([studentsOnce(), loadSheet(s.current.session, admin ? jump.subject : cur.subject, cur.key)]).then(([all, sheet]) => { const roster = all.filter((x) => isEnrolled(x) && x.classKey === cur.key); const model = toSheetModel(sheet || { subject: cur.subject, scores: {} }, roster); openStudent(jump.studentId, { g: subjectGroup(model, roster, { calc, weights: s.scoring.weights }), model, roster }); });
+    if (mode === "class") classData(cur.key, s.current.term).then(({ byTerm }) => openStudent(jump.studentId, byTerm)); else Promise.all([studentsOnce(), loadScopedSheet(loadSheet, s.current.session, admin ? jump.subject : cur.subject, cur.key, admin ? null : cur.keys, s.structure)]).then(([all, sheet]) => { const roster = all.filter((x) => isEnrolled(x) && inScope(x, cur.key, admin ? null : cur.keys)); const model = toSheetModel(sheet || { subject: cur.subject, scores: {} }, roster); openStudent(jump.studentId, { g: subjectGroup(model, roster, { calc, weights: s.scoring.weights }), model, roster }); });
   } else show();
 }
 export { subjectsForClass };
