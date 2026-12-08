@@ -410,3 +410,77 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
   .rep-row .stack-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
   .rep-row .stack-row .btn{width:100%;justify-content:center;white-space:normal;text-align:center}
 }
+
+/* ================= Compact phone layout (premium, dense, still easy to tap) ================= */
+@media (max-width:899px){
+  body{font-size:.9375rem;line-height:1.5}
+  .main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* header */
+  .top{height:3.1rem;padding:0 var(--space-3);gap:var(--space-2)}
+  #school-name{font-size:.82rem;letter-spacing:.01em;max-width:58vw}
+  .top-actions{gap:var(--space-2)}
+  .top .btn{min-height:34px;font-size:.78rem;padding:0 .75rem;white-space:nowrap}
+  .top .btn-icon{width:34px;padding:0}
+  /* page */
+  #view{padding:var(--space-3) var(--space-3) var(--space-5)}
+  #view h1{font-size:1.4rem;margin-bottom:var(--space-2);letter-spacing:-.02em}
+  #view h2{font-size:1rem;margin:var(--space-3) 0 var(--space-2)}
+  #view .toolbar{margin:var(--space-2) 0;gap:var(--space-2)}
+  #view .toolbar h1{margin:0;flex:1 1 9rem;min-width:0}
+  #view .toolbar .btn{flex:0 0 auto}
+  .btn{min-height:40px;padding:0 var(--space-4);font-size:.88rem}
+  .btn-sm{min-height:36px;font-size:.8rem;padding:0 var(--space-3)}
+  .card,.chart,.hl,.sc-card{padding:var(--space-3)}
+  .card,.row-card,.kpi,.chart,.hl,.stat,.reg-row,.ringcard{border-radius:14px}
+  .list{gap:var(--space-2)}
+  .row-card{padding:var(--space-3);font-size:.88rem}
+  .row-card strong{font-size:.92rem}
+  .avatar{width:30px;height:30px;font-size:.72rem;margin-right:var(--space-2)}
+  .tag,.chip{font-size:.72rem}.chip{min-height:24px;padding:0 .6rem}
+  .hint{font-size:.76rem}
+  input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=search],select,textarea{min-height:42px;border-radius:12px;font-size:.92rem;padding:0 var(--space-3)}
+  textarea{padding:var(--space-2) var(--space-3)}
+  .field{margin:var(--space-3) 0}.field label,.fs legend{font-size:.85rem;margin-bottom:var(--space-1)}
+  /* class / subject chips and tabs */
+  .chiplabel{font-size:.66rem}
+  .chips{padding:2px 0 var(--space-2);gap:6px}
+  .chips button,.chiprow .chips button{min-height:34px;padding:0 .85rem;font-size:.82rem}
+  .subtabs,.term-tabs{gap:6px;margin:var(--space-2) 0}
+  .subtabs a,.subtabs button,.term-tabs button{min-height:36px;padding:0 .9rem;font-size:.84rem}
+  .toolbar select{min-width:0;flex:1 1 9rem}
+  .pickers2{gap:2px;margin:var(--space-2) 0}
+  /* tiles and figures */
+  .kpis,.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0}
+  .kpi{padding:.6rem .75rem}.kpi-l{font-size:.72rem}.kpi-v{font-size:1.2rem}.kpi-bar{height:4px;margin-top:6px}
+  .stat{padding:.75rem .9rem}.stat .v{font-size:1.45rem}.stat .l{font-size:.74rem}
+  .gchip{min-width:1.7rem;height:1.45rem;font-size:.7rem}
+  .dist{gap:4px}
+  /* score entry rows */
+  .srow{padding:.6rem .75rem;gap:6px}.sc input{min-height:40px;font-size:.95rem}.tot{font-size:1.25rem}
+  /* attendance */
+  .datebar{gap:6px}.rings{grid-template-columns:1fr 1fr;gap:var(--space-2);margin:var(--space-2) 0}
+  .ringcard{padding:.55rem .75rem;gap:.6rem}.ringcard .big{font-size:1.3rem}.ring{width:36px;height:36px}.ring circle{stroke-width:6}
+  .reg-head,.reg-row{grid-template-columns:minmax(0,1fr) 48px 48px;gap:6px}
+  .reg-head{padding:0 var(--space-3);font-size:.7rem}
+  .reg-list{gap:6px}
+  .reg-row{min-height:46px;padding:.3rem var(--space-3);box-shadow:none}
+  .reg-row .reg-name{font-size:.8rem;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+  .sw{width:44px;height:26px}.sw i{width:20px;height:20px;top:3px;left:3px}.sw input:checked+i{transform:translateX(18px)}
+  /* tables turned into cards */
+  .stack-table tr{padding:.65rem .8rem;margin-bottom:6px;border-radius:14px;gap:4px 10px}
+  .stack-table th[scope=row]{font-size:.92rem}
+  .stack-table td.acts .btn{min-height:36px}
+  .bulk{padding:.55rem;gap:6px;border-radius:14px}
+  /* floating bottom bar */
+  .tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:4px;border-radius:20px;box-shadow:0 12px 28px -14px rgba(22,26,46,.4)}
+  .tabs a{min-height:44px;border-radius:16px;font-size:.62rem;gap:2px}
+  .tabs svg{width:21px;height:21px}
+  .toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .empty{padding:var(--space-5) var(--space-4);border-radius:18px}
+  .dlg{padding:var(--space-4);border-radius:20px}
+}
+@media (max-width:899px){
+  /* reports rows keep their own grid from earlier; just tighten */
+  .rep-row{padding:.7rem .8rem}
+  .rep-row .stack-row .btn{min-height:36px;font-size:.8rem}
+}
