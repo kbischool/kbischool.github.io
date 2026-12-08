@@ -102,11 +102,24 @@ export async function attendanceView(host, tab = "register") {
       h("div", { class: "toolbar" }, h("h2", {}, "Per student"), h("button", { class: "btn btn-sm", onclick: () => downloadCsv(`week-${ui.week}-attendance.csv`, csv) }, "Export CSV")), grp("M", "Males"), grp("F", "Females"));
   }
   function termTab(st) {
-    const t = termSummary({ students: st, attendance: data.att, holidays: data.hol, termStart, weeks, today: todayStr(), atRiskBelow: atRisk }); const csv = [["#", "Name", "Marks", "Max", "Percent"]];
-    const rows = t.rows.map(({ st: x, pts, pct }, i) => { csv.push([i + 1, x.name, pts, t.maxPts, Math.round(pct) + "%"]); return h("tr", {}, h("td", {}, i + 1), h("td", {}, x.name, pct < atRisk ? h("span", { class: "tag tag-err" }, "At risk") : null), h("td", {}, bar(pct, Math.round(pct) + "%", pct < atRisk))); });
-    mount(body, h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "v" }, t.schoolDays), h("div", { class: "l" }, "School days")), h("div", { class: "stat" }, h("div", { class: "v" }, t.grandPct.toFixed(0) + "%"), h("div", { class: "l" }, "Class average")), h("div", { class: "stat" }, h("div", { class: "v" }, t.atRisk), h("div", { class: "l" }, `Below ${atRisk}%`))),
-      h("p", { class: "muted" }, `School days so far: ${t.schoolDays} (weekends and holidays excluded, future dates not counted).`), h("div", { class: "toolbar" }, h("button", { class: "btn btn-sm", onclick: () => downloadCsv("term-attendance.csv", csv) }, "Export CSV")),
-      h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Name"), h("th", {}, "Attendance"))), h("tbody", {}, rows))));
+    const t = termSummary({ students: st, attendance: data.att, holidays: data.hol, termStart, weeks, today: todayStr(), atRiskBelow: atRisk });
+    const total = (actual, expected, pct) => `${actual} / ${expected} (${pct.toFixed(1)}%)`;
+    const csv = [["#", "Gender", "Name", "Times present", "Times school opened", "Percent"]]; const groupNodes = [];
+    const table = (rows, label, value) => h("div", { class: "table-wrap" }, h("table", { class: "term-table" }, h("thead", {}, h("tr", {}, h("th", { class: "num" }, "#"), h("th", {}, "Name"), h("th", {}, "Present / Opened"))), h("tbody", {}, rows), h("tfoot", {}, h("tr", {}, h("th", { scope: "row", colspan: 2 }, label), h("td", {}, value)))));
+    for (const [g, title] of [["M", "Males"], ["F", "Females"]]) {
+      const grp = t.groups[g];
+      const rows = grp.rows.map(({ st: x, pts, pct }, i) => {
+        const shown = `${pct.toFixed(1)}%`; csv.push([i + 1, title, x.name, pts, t.maxPts, shown]);
+        const tag = pct >= 99.5 ? h("span", { class: "tag tag-active" }, "★ 100%") : pct < atRisk ? h("span", { class: "tag tag-err" }, "At risk") : null;
+        return h("tr", {}, h("td", { class: "num" }, i + 1), h("td", {}, x.name, tag ? " " : null, tag), h("td", {}, h("div", { class: "att-count" }, `${pts} / ${t.maxPts}`), bar(pct, shown, pct < atRisk)));
+      });
+      groupNodes.push(h("h2", { class: "group-title" }, title), rows.length ? table(rows, `${title} total`, total(grp.actual, grp.expected, grp.pct)) : h("p", { class: "muted" }, "No students yet."));
+    }
+    // Totals go after the student rows so the list stays easy to sort in a spreadsheet.
+    for (const [label, x] of [["Males total", t.groups.M], ["Females total", t.groups.F], ["Grand total", { actual: t.grandActual, expected: t.grandExpected, pct: t.grandPct }]]) csv.push(["", "", label, x.actual, x.expected, `${x.pct.toFixed(1)}%`]);
+    mount(body, h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "v" }, t.schoolDays), h("div", { class: "l" }, "School days")), h("div", { class: "stat" }, h("div", { class: "v" }, t.maxPts), h("div", { class: "l" }, "Times school opened")), h("div", { class: "stat" }, h("div", { class: "v" }, t.grandPct.toFixed(0) + "%"), h("div", { class: "l" }, "Class average")), h("div", { class: "stat" }, h("div", { class: "v" }, t.atRisk), h("div", { class: "l" }, `Below ${atRisk}%`))),
+      h("p", { class: "muted" }, "School opens twice a day (morning and afternoon). Weekends, holidays and future dates are not counted."), h("div", { class: "toolbar" }, h("button", { class: "btn btn-sm", onclick: () => downloadCsv("term-attendance.csv", csv) }, "Export CSV")),
+      t.rows.length ? [...groupNodes, h("h2", { class: "group-title" }, "Whole class"), h("div", { class: "table-wrap" }, h("table", { class: "term-table" }, h("tbody", {}, [["Males", t.groups.M], ["Females", t.groups.F]].map(([label, x]) => h("tr", {}, h("th", { scope: "row" }, label), h("td", { class: "num" }, total(x.actual, x.expected, x.pct))))), h("tfoot", {}, h("tr", {}, h("th", { scope: "row" }, "Grand total"), h("td", { class: "num" }, total(t.grandActual, t.grandExpected, t.grandPct))))))] : h("p", { class: "muted" }, "No students yet."));
   }
   load();
 }
