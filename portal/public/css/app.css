@@ -402,3 +402,11 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
 .term-table th,.term-table td{padding-inline:.9rem}
 .term-table .num{text-align:right}
 .group-title{margin:1.4rem 0 .5rem;font-size:1.1rem}
+
+/* Reports list: on a phone the name gets the full width and the two buttons sit underneath */
+.rep-row .grow{min-width:0}
+@media (max-width:48rem){
+  .rep-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.7rem .8rem}
+  .rep-row .stack-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .rep-row .stack-row .btn{width:100%;justify-content:center;white-space:normal;text-align:center}
+}
