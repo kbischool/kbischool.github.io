@@ -23,6 +23,12 @@ describe("attendance rules (unchanged from the attendance app)", () => {
     expect(s.atRisk).toBe(1);
     expect(s.grandPct).toBeCloseTo(62.5);
   });
+  it("groups males and females with their own totals", () => {
+    const s = termSummary({ students, attendance: a, holidays: {}, termStart: "2026-09-14", weeks: 13, today: "2026-09-15", atRiskBelow: 75 });
+    expect(s.groups.M.rows.map((r) => r.st.id)).toEqual(["a"]); expect(s.groups.F.rows.map((r) => r.st.id)).toEqual(["b"]);
+    expect([s.groups.M.actual, s.groups.M.expected]).toEqual([4, 4]); expect([s.groups.F.actual, s.groups.F.expected]).toEqual([1, 4]);
+    expect(s.groups.M.actual + s.groups.F.actual).toBe(s.grandActual); expect(s.groups.F.pct).toBeCloseTo(25);
+  });
   it("computes week percentage as marks / (school days x students x 2)", () => {
     const w = weekSummary({ students, attendance: a, holidays: {}, termStart: "2026-09-14", week: 1, today: "2026-09-15" });
     expect(w.schoolDays).toBe(2); expect(w.actual).toBe(5); expect(w.pct).toBeCloseTo(62.5);

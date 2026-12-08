@@ -396,3 +396,9 @@ a.stat:hover{border-color:var(--primary);transform:translateY(-2px)}
 /* report card: pupil name centred in the card and in the dialog title */
 .rc-name{text-align:center}.rc-name>b{text-align:center}.rc-name .rc-meta{justify-content:center;text-align:center}.rc-name .rc-kv{align-items:center}
 .dlg:has(.rc-scroll)>h2{text-align:center}
+
+/* term attendance report */
+.att-count{margin-bottom:.25rem;font-weight:700;white-space:nowrap}
+.term-table th,.term-table td{padding-inline:.9rem}
+.term-table .num{text-align:right}
+.group-title{margin:1.4rem 0 .5rem;font-size:1.1rem}
