@@ -14,7 +14,7 @@ describe("ranking across arms", () => {
     const c = run({}); const by = Object.fromEntries(c.map((x) => [x.studentId, x]));
     expect(c.every((x) => x.counts.classSize === 3)).toBe(true);
     expect([by.s1.counts.position, by.c1.counts.position, by.s2.counts.position]).toEqual([1, 2, 3]);
-    expect(by.c1.student.className).toContain("Commercial");
+    expect(by.c1.student).toMatchObject({ className: "SS1", arm: "Commercial" });
   });
   it("ranks per arm when turned off", () => {
     const c = run({ rankAcrossArms: false }); const by = Object.fromEntries(c.map((x) => [x.studentId, x]));

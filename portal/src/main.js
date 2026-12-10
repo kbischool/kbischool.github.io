@@ -30,24 +30,37 @@ const svg = (d) => { const s = document.createElementNS("http://www.w3.org/2000/
 function navRole() { return state.isOwner && state.schoolId ? "admin" : roleOf(); }
 // Subject teachers do not see Reports; report cards belong to the class teacher of the class.
 const navItems = (role) => (role === "admin" && state.isOwner ? [...NAV.admin, ["#/admin/owner", "Owner", "gear"]] : role === "teacher" && !state.profile?.classTeacherKey ? NAV.teacher.filter((n) => n[1] !== "Reports") : NAV[role] || []);
+const GROUP = { Overview: "School", Students: "School", Teachers: "School", "Set up": "School", Setup: "Manage", Audit: "Manage", Owner: "Manage", "My child": "Family", "My record": "Family" };
+const groupOf = (label) => GROUP[label] || "Teaching";
+const initials = (n) => String(n || "?").trim().split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase();
+const ROLE_LABEL = { owner: "School owner", admin: "School admin", teacher: "Teacher", parent: "Parent", student: "Student" };
 function buildNav() {
   const items = navItems(navRole()); const tabs = items.slice(0, 5); const more = items.length > 5;
-  for (const [host, list] of [[$("#side-nav"), items], [$("#tab-nav"), more ? tabs.slice(0, 4) : tabs]]) { host.replaceChildren(...list.map(([href, label, ic]) => h("a", { href }, svg(ICONS[ic]), label))); }
-  if (more) $("#tab-nav").append(h("a", { href: "#/more" }, svg(ICONS.gear), "More"));
+  const link = ([href, label, ic]) => h("a", { href }, svg(ICONS[ic]), h("span", {}, label));
+  const groups = [...new Set(items.map((n) => groupOf(n[1])))];
+  $("#side-nav").replaceChildren(...groups.map((g) => h("div", { class: "nav-group" }, groups.length > 1 ? h("span", { class: "nav-label" }, g) : null, items.filter((n) => groupOf(n[1]) === g).map(link))));
+  $("#tab-nav").replaceChildren(...(more ? tabs.slice(0, 4) : tabs).map(link));
+  if (more) $("#tab-nav").append(h("a", { href: "#/more" }, svg(ICONS.gear), h("span", {}, "More")));
+  const sc = state.school; const ss = $("#side-school");
+  if (sc) { ss.hidden = false; mount(ss, h("span", { class: "ss-logo", "aria-hidden": "true" }, initials(sc.name)), h("span", { class: "ss-text" }, h("strong", {}, sc.name), h("small", {}, ROLE_LABEL[navRole()] || ""))); } else ss.hidden = true;
+  const p = state.profile;
+  mount($("#side-foot"), h("div", { class: "me" }, h("span", { class: "avatar", "aria-hidden": "true" }, initials(p?.name || state.user?.email)), h("span", { class: "me-text" }, h("strong", {}, p?.name || state.user?.email || ""), h("small", {}, ROLE_LABEL[navRole()] || ""))),
+    h("button", { class: "btn btn-sm btn-ghost btn-block", type: "button", onclick: () => signOut(auth) }, "Log out"));
 }
 function stopAll() { stopStudents(); stopAttendance(); stopScores(); stopReports(); }
 function setBare(on) { shell.classList.toggle("bare", on); $("#signout").hidden = on; }
+addEventListener("scroll", () => shell.classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 
 async function route() {
   stopAll(); const full = location.hash || "#/login"; const [, a, b, c] = full.split("/"); const path = `#/${a || ""}${b ? "/" + b : ""}`;
   if (!state.user) { setBare(true); document.title = APP_NAME; return mount(view, a === "register" ? authView("register") : a === "forgot" ? forgotView() : authView("login")); }
   if (!state.profile && !state.isOwner) return; // onboarding handled by boot
   const role = navRole(); const items = navItems(role);
-  if (full === "#/more") return mount(view, h("h1", {}, "More"), h("div", { class: "list" }, items.map(([href, label]) => h("a", { class: "row-card", href }, label))));
+  if (full === "#/more") { $("#page-title").textContent = "More"; return mount(view, h("h1", {}, "More"), h("div", { class: "list" }, items.map(([href, label]) => h("a", { class: "row-card", href }, label)))); }
   if (!items.some((n) => n[0] === path)) { location.hash = items[0][0]; return; }
   $("#school-name").textContent = state.school?.name || (state.isOwner ? "School owner" : "");
   document.querySelectorAll("#side-nav a,#tab-nav a").forEach((x) => { const on = x.getAttribute("href") === path; on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
-  document.title = `${items.find((n) => n[0] === path)?.[1] || APP_NAME} | ${APP_NAME}`;
+  const title = items.find((n) => n[0] === path)?.[1] || APP_NAME; $("#page-title").textContent = title; document.title = `${title} | ${APP_NAME}`;
   try {
     if (role === "parent") return await parentView(view);
     if (role === "student") return await parentView(view, "student");
@@ -64,7 +77,7 @@ async function manageSchool(sc) { state.schoolId = sc.id; state.school = sc; bui
 
 async function boot() {
   initTheme($("#theme")); $("#signout").addEventListener("click", () => signOut(auth));
-  const net = () => { $("#net").textContent = navigator.onLine ? "Online" : "Offline"; $("#net").dataset.offline = navigator.onLine ? "" : "1"; }; addEventListener("online", net); addEventListener("offline", net); net();
+  const net = () => { $("#net span").textContent = navigator.onLine ? "Online" : "Offline"; $("#net").dataset.offline = navigator.onLine ? "" : "1"; }; addEventListener("online", net); addEventListener("offline", net); net();
   if (!configured) { setBare(true); return mount(view, h("div", { class: "card authcard" }, h("h1", {}, "Not connected yet"), h("p", {}, "This copy of the KBI Portal has no Firebase settings. Follow portal/docs/SETUP.md, add the six repository secrets, then run the deployment again."))); }
   const q = new window.URLSearchParams(location.search);
   if (q.get("mode") === "verifyEmail" && q.get("oobCode")) { setBare(true); return mount(view, emailActionView(q.get("oobCode"), () => location.assign(location.pathname))); }
