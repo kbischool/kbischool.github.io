@@ -30,7 +30,7 @@ export function renderReportCard(card, { logo = "", stateLogo = "" } = {}) {
 
   const who = h("section", { class: "rc-who" },
     h("div", { class: "rc-name" }, h("small", {}, `No. ${st.sn} · Student name`), h("b", {}, st.name),
-      h("div", { class: "rc-meta" }, kv("Adm. No.", st.admissionNo), kv("Class", st.className), kv("Gender", st.gender), kv("Age", st.age), st.classCategory ? kv("Category", st.classCategory) : null)),
+      h("div", { class: "rc-meta" }, kv("Adm. No.", st.admissionNo), kv("Class", st.className), kv("Gender", st.gender), kv("Age", st.age), st.arm ? kv("Arm", st.arm) : null)),
     h("div", { class: "rc-tiles" },
       tile("Position in class", c.position ? ordinalOf(c.position) : "—", c.position ? `out of ${c.classSize} students` : `${c.classSize} students in class`, "gold"),
       tile("Overall average", `${tot.percent}%`, tot.classPercent ? `class average ${tot.classPercent}%` : ""),

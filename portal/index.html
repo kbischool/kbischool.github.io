@@ -12,12 +12,20 @@
 <a class="skip" href="#view">Skip to content</a>
 <noscript><p class="card">The KBI Portal needs JavaScript to run.</p></noscript>
 <div class="shell bare" id="shell">
-  <aside class="side no-print" aria-label="Primary"><a class="brand" href="../"><img src="assets/icons/logo.webp" width="36" height="38" alt="">KBI Portal</a><nav id="side-nav" aria-label="App sections"></nav></aside>
+  <aside class="side no-print" aria-label="Primary">
+    <a class="brand" href="../"><img src="assets/icons/logo.webp" width="36" height="38" alt="">KBI Portal</a>
+    <div class="side-school" id="side-school" hidden></div>
+    <nav id="side-nav" aria-label="App sections"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
   <div class="main">
     <header class="top no-print">
-      <span class="muted" id="school-name"></span>
+      <div class="top-l">
+        <a class="brand top-brand" href="../" aria-label="KBI Schools home"><img src="assets/icons/logo.webp" width="30" height="32" alt=""></a>
+        <div class="top-title"><span class="top-crumb" id="school-name"></span><strong id="page-title"></strong></div>
+      </div>
       <div class="top-actions">
-        <span class="chip" id="net" role="status">Online</span>
+        <span class="netdot" id="net" role="status" aria-label="Connection"><i></i><span>Online</span></span>
         <button class="btn btn-icon" id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false">☾</button>
         <button class="btn btn-sm" id="signout" type="button" hidden>Log out</button>
       </div>

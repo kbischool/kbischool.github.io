@@ -34,7 +34,7 @@ export function longDate(iso) {
 }
 export function ageOn(dob, today) { if (!dob) return ""; const b = new Date(`${dob}T00:00:00`), t = new Date(`${today}T00:00:00`); let a = t.getFullYear() - b.getFullYear(); if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 && a < 60 ? a : ""; }
 /** Senior classes are written SSS1 to SSS3 on these cards. */
-export const cardClassName = (cls) => String(cls).replace(/^SS(\d)/, "SSS$1");
+export const cardClassName = (cls) => String(cls);
 const TERM_NAME = { 1: "FIRST", 2: "SECOND", 3: "THIRD" };
 const isCore = (s) => /^(general )?mathematics$/i.test(s) || /^english( language| studies)?$/i.test(s);
 const orderSubjects = (list) => [...new Set(list)].sort((a, b) => (isCore(b) - isCore(a)) || (isCore(a) && isCore(b) ? (/math/i.test(b) - /math/i.test(a)) : a.localeCompare(b)));
@@ -72,7 +72,7 @@ export function buildClassCards({ roster, sheets, term, session, school, nextTer
       return {
         schoolId: school.id || "", classKey: stu.classKey, term, termName: TERM_NAME[term], session, final, studentId: stu.id, pct: { ca: w.a + w.b + w.c, exam: w.e },
         header: { heading, subheading, footerCredit: rep.footerCredit || "" },
-        student: { sn: idx + 1, name: stu.name, gender: stu.gender === "F" ? "FEMALE" : stu.gender === "M" ? "MALE" : "", admissionNo: stu.admissionNo || "", className: cardClassName(cls) + (stu.arm ? ` ${stu.arm}` : ""), classCategory: stu.category || ((school.structure?.departments || []).some((d) => d.toLowerCase() === String(stu.arm || "").toLowerCase()) ? stu.arm : ""), age: ageOn(stu.dob, today || new Date().toISOString().slice(0, 10)) },
+        student: { sn: idx + 1, name: stu.name, gender: stu.gender === "F" ? "FEMALE" : stu.gender === "M" ? "MALE" : "", admissionNo: stu.admissionNo || "", className: cls, arm: /^SS/i.test(cls) ? (stu.arm || stu.category || "") : "", age: ageOn(stu.dob, today || new Date().toISOString().slice(0, 10)) },
         counts: { offered: offered.length, passed: offered.filter((r) => !r.failing).length, failed: offered.filter((r) => r.failing).length, classSize: list.length, position: 0 },
         attendance: { opened: at.opened ?? "", present: at.present ?? "", absent: at.opened === undefined || at.opened === "" ? "" : Math.max(0, at.opened - (at.present || 0)) },
         rows, totals: { obtainable, obtained, percent: obtainable ? round1(obtained / obtainable * 100) : 0 },

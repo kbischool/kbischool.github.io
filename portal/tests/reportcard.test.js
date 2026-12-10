@@ -24,7 +24,7 @@ describe("report card, checked against the school's real cards", () => {
     expect(c.rows.find((r) => r.subject === "Biology")).toMatchObject({ offered: false, grade: "NA", remark: "NOT APPLICABLE", total: 0 });
     expect(c.attendance).toEqual({ opened: 120, present: 100, absent: 20 });
     expect(c.affective).toMatchObject({ total: 40, obtained: 35 }); expect(c.psychomotor).toMatchObject({ total: 35, obtained: 29 });
-    expect(c.student).toMatchObject({ sn: 1, className: "SSS2 A", gender: "FEMALE", classCategory: "", age: 16 });
+    expect(c.student).toMatchObject({ sn: 1, className: "SS2", arm: "A", gender: "FEMALE", age: 16 });
     expect(c.footer.nextTerm).toBe("Next Term Begins on Monday, 27th April, 2026."); expect(c.header.subheading).toBe("KNOWLEDGE BASE INTERNATIONAL SCHOOLS, APAPA, MONIYA, IBADAN");
   });
   it("psychomotor total counts only the traits that were rated (first term card: 25 of 30)", () => {
@@ -53,15 +53,15 @@ describe("report card, checked against the school's real cards", () => {
     const cards = buildClassCards({ roster: r, sheets: [sheet], term: 1, session: "x", school });
     expect(cards.map((c) => c.counts.position)).toEqual([1, 1, 3]);
   });
-  it("a class with no arm prints as the class only; the section (Science, Arts, Commercial, Technical) is the class category", () => {
+  it("a class with no arm prints as the class only; the arm (Science, Arts, Commercial, Technical) is its own field", () => {
     const sch = { ...school, structure: { ...school.structure, departments: ["Science", "Arts", "Commercial", "Technical"], classes: [{ name: "SS2", arms: [] }] } };
     const noArm = { id: "s1", name: "A B", gender: "M", class: "SS2", arm: "", classKey: "SS2|", admissionNo: "1" };
     const [c1] = buildClassCards({ roster: [noArm], sheets: [], term: 1, session: "x", school: sch });
-    expect(c1.student).toMatchObject({ className: "SSS2", classCategory: "" });
+    expect(c1.student).toMatchObject({ className: "SS2", arm: "" });
     const [c2] = buildClassCards({ roster: [{ ...noArm, category: "Technical" }], sheets: [], term: 1, session: "x", school: sch });
-    expect(c2.student.classCategory).toBe("Technical");
+    expect(c2.student).toMatchObject({ className: "SS2", arm: "Technical" });
     const [c3] = buildClassCards({ roster: [{ ...noArm, arm: "Science", classKey: "SS2|Science" }], sheets: [], term: 1, session: "x", school: sch });
-    expect(c3.student).toMatchObject({ className: "SSS2 Science", classCategory: "Science" });
+    expect(c3.student).toMatchObject({ className: "SS2", arm: "Science" });
   });
   it("class position is the rank by total percentage, so students with different numbers of subjects are compared fairly", () => {
     const r = [1, 2, 3].map((n) => ({ id: "s" + n, name: "STU " + n, gender: "M", class: "SS1", arm: "", classKey: "SS1|", admissionNo: "A" + n }));
