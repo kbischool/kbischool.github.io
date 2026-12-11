@@ -258,6 +258,9 @@ export async function saveCell(session, subject, key, meta, term, sid, field, va
 }
 export async function saveSheetFlag(session, subject, key, patch) { await updateDoc(ref(sp(`sheets/${sheetId(session, subject, key)}`)), patch).catch(async () => { await setDoc(ref(sp(`sheets/${sheetId(session, subject, key)}`)), { subject, classKey: key, session, schoolId: effectiveSchoolId(), scores: {}, bonus: true, ...patch }, { merge: true }); }); }
 export async function listSheets(session, key) { const s = await getDocs(query(col(sp("sheets")), where("classKey", "==", key), where("session", "==", session))); return s.docs.map((d) => ({ id: d.id, ...d.data() })); }
+/** Sheets of several classes read one class at a time, which is what the security rules allow a class teacher to do (a school-wide query is admin only). */
+export async function sheetsForKeys(session, keys) { return (await Promise.all(keys.map((k) => listSheets(session, k)))).flat(); }
+export async function remarksForKeys(session, term, keys) { return Object.assign({}, ...(await Promise.all(keys.map((k) => loadRemarks(session, term, k).catch(() => ({})))))); }
 export async function allSheets(session) { const s = await getDocs(query(col(sp("sheets")), where("session", "==", session))); return s.docs.map((d) => ({ id: d.id, ...d.data() })); }
 
 // ---- reports ----

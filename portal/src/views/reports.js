@@ -1,10 +1,11 @@
 import { h, mount, toast, empty, skeleton, confirmDialog, formDialog } from "../lib/dom.js";
 import { state, roleOf } from "../lib/store.js";
-import { studentsOnce, listSheets, allSheets, publishTerm, setPublished, loadTerm, exportCollection, loadRemarks, termId } from "../lib/data.js";
+import { studentsOnce, listSheets, allSheets, sheetsForKeys, remarksForKeys, publishTerm, setPublished, loadTerm, exportCollection, loadRemarks, termId } from "../lib/data.js";
 import { isEnrolled } from "../lib/students.js";
 import { buildClassCards, ordinal, rankAcrossArms } from "../lib/reportcard.js";
 import { LBL } from "../lib/scores.js";
 import { termSummary, todayStr, parseD, addDays, dstr } from "../lib/attendance.js";
+import { armKeysOf } from "../lib/scope.js";
 import { classPicker, select, classLabel, allArms, friendlyAuthError } from "./common.js";
 import { printNodes } from "./scores.js";
 import { renderReportCard, remarksDialog, applyTemplatesDialog } from "./reportcard.js";
@@ -30,8 +31,9 @@ export async function compileCards(key, term) {
   const across = rankAcrossArms(s); const level = key ? String(key).split("|")[0] : "";
   // When arms are ranked together, a whole class (SS1) is compiled at once: every arm is listed and ranked against the rest.
   const roster = all.filter((x) => isEnrolled(x) && (!key || (across ? x.class === level : x.classKey === key)));
-  const sheets = key && !across ? await listSheets(session, key) : (await allSheets(session)).filter((sh) => !key || String(sh.classKey).split("|")[0] === level);
-  const remarks = await loadRemarks(session, term, key && !across ? key : null).catch(() => ({}));
+  const armKeys = key && across ? armKeysOf(s.structure, level) : [];
+  const sheets = key ? (across ? await sheetsForKeys(session, armKeys) : await listSheets(session, key)) : await allSheets(session);
+  const remarks = key ? await remarksForKeys(session, term, across ? armKeys : [key]) : await loadRemarks(session, term, null).catch(() => ({}));
   const attendance = {}; for (const k of [...new Set(roster.map((x) => x.classKey))]) Object.assign(attendance, await attendanceFor(k, session, term, roster.filter((x) => x.classKey === k), termInfo, holidays));
   const cards = buildClassCards({ roster, sheets, term, session, school: { ...s, id: s.id }, nextTermBegins: termInfo?.nextTermBegins || "", attendance, remarks });
   return { cards, remarks, roster };
