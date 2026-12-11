@@ -5,6 +5,7 @@ import { classKey } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
 import { armKeysOf } from "./scope.js";
 import { plannedAccess } from "./access.js";
+import { watchMany } from "./watch.js";
 import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, FieldPath, deleteField,
@@ -110,10 +111,9 @@ export function watchStudents(cb) {
   const onErr = (e) => cb(null, e);
   const map = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
   if (state.isOwner || u.role === "admin") return onSnapshot(base, (s) => cb(map(s)), onErr);
-  const keys = u.classKeys || []; const parts = {}; const unsubs = [];
+  const keys = u.classKeys || [];
   if (!keys.length) { cb([]); return () => {}; }
-  for (const k of keys) unsubs.push(onSnapshot(query(base, where("classKey", "==", k)), (s) => { parts[k] = map(s); cb(Object.values(parts).flat()); }, onErr));
-  return () => unsubs.forEach((f) => f());
+  return watchMany(keys, (k, on, err) => onSnapshot(query(base, where("classKey", "==", k)), (s) => on(map(s)), err), cb, onErr);
 }
 /** Student document ids come from the admission number, so a parent can find the child's record and numbers stay unique. */
 export const studentIdFor = (adm) => String(adm).trim().replace(/[\/\s.#$\[\]]+/g, "-");
