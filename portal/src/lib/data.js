@@ -4,6 +4,7 @@ import { state, effectiveSchoolId } from "./store.js";
 import { classKey } from "./students.js";
 import { DEFAULT_WEIGHTS, DEFAULT_GRADES } from "./scores.js";
 import { armKeysOf } from "./scope.js";
+import { plannedAccess } from "./access.js";
 import { DEFAULT_SUBJECTS_BY_LEVEL, unionSubjects, sameStructure } from "./structure.js";
 import {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, orderBy, FieldPath, deleteField,
@@ -182,6 +183,12 @@ export async function bulkStudentAction(ids, action, payload = {}, list = []) {
 export async function loadPrivate(id) { try { const s = await getDoc(ref(sp(`students/${id}/private/info`))); return s.exists() ? s.data() : {}; } catch { return {}; } }
 
 // ---- teachers ----
+/** Brings every approved teacher's saved access up to date with the current classes and arms. Returns how many were changed. */
+export async function syncTeacherAccess(structure) {
+  let n = 0;
+  for (const t of (await listTeachers()).filter((x) => x.status === "active")) { const p = plannedAccess(t, structure); if (p.changed) { await setTeacher(t.id, { status: "active", classTeacher: p.classTeacher, assignments: p.assignments, structure }); n++; } }
+  return n;
+}
 export async function listTeachers() { const s = await getDocs(query(col("users"), where("schoolId", "==", effectiveSchoolId()), where("role", "==", "teacher"))); return s.docs.map((d) => ({ id: d.id, ...d.data() })); }
 /** Approve or update a teacher. assignments: [{subject, class, arm}], classTeacher: {class, arm} | null. */
 export async function setTeacher(uid, { status, classTeacher, assignments, structure }) {
