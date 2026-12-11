@@ -12,8 +12,8 @@ export function calendarList(list, { canEdit, refresh }) {
   const label = { now: "On now", next: "Next up", past: "Done" };
   return h("div", { class: "cal" }, items.map((e) => h("article", { class: "calrow", "data-kind": e.kind, "data-state": e.state },
     h("div", { class: "calmark", "aria-hidden": "true" }), h("div", { class: "calbody" }, h("strong", {}, e.title), h("div", { class: "hint" }, E.rangeText(e.start, e.end), e.note ? ` · ${e.note}` : "")),
-    h("span", { class: "chip" }, E.KINDS[e.kind] || "Event"), label[e.state] ? h("span", { class: `chip st-${e.state}` }, label[e.state]) : null,
-    canEdit ? h("button", { class: "btn btn-sm btn-danger-quiet", "aria-label": `Delete ${e.title}`, onclick: async () => { if (await confirmDialog({ title: "Delete this date?", confirmLabel: "Delete", danger: true })) { await E.removeEvent(e.id); refresh(); } } }, "Delete") : null)));
+    h("div", { class: "calside" }, h("span", { class: "chip" }, E.KINDS[e.kind] || "Event"), label[e.state] ? h("span", { class: `chip st-${e.state}` }, label[e.state]) : null,
+    canEdit ? h("button", { class: "btn btn-sm btn-danger-quiet", "aria-label": `Delete ${e.title}`, onclick: async () => { if (await confirmDialog({ title: "Delete this date?", confirmLabel: "Delete", danger: true })) { await E.removeEvent(e.id); refresh(); } } }, "Delete") : null))));
 }
 
 export async function calendarView(host) {
@@ -22,7 +22,7 @@ export async function calendarView(host) {
   try {
     const list = await E.listEvents();
     const hasOyo = E.OYO_2026_2027.every((o) => list.some((x) => x.id === o.id));
-    mount(host, h("div", { class: "toolbar" }, h("h1", { class: "grow" }, "School calendar"), admin ? h("button", { class: "btn btn-primary", onclick: () => eventDialog(redraw) }, "Add a date") : null),
+    mount(host, h("div", { class: "toolbar" }, h("h1", { class: "grow" }, "School calendar"), admin ? h("button", { class: "btn btn-primary add-date", onclick: () => eventDialog(redraw) }, "Add a date") : null),
       admin && !hasOyo ? h("div", { class: "banner banner-info" }, h("p", {}, "Load the Oyo State Ministry of Education 2026/2027 session calendar (terms, open days, mid-term breaks and vacations). Mid-term break days are also marked as holidays in the attendance register."),
         h("button", { class: "btn btn-primary", onclick: async (ev) => { ev.currentTarget.disabled = true; try { await E.seedOyoCalendar(); for (const e of E.OYO_2026_2027.filter((x) => x.kind === "break")) for (const d of E.weekdaysBetween(e.start, e.end)) await addHoliday(d, e.title); toast("Calendar loaded"); redraw(); } catch (err) { toast(friendlyAuthError(err), "error"); ev.currentTarget.disabled = false; } } }, "Load 2026/2027 calendar")) : null,
       calendarList(list, { canEdit: admin, refresh: redraw }));

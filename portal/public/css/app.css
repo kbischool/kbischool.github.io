@@ -586,3 +586,16 @@ a.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:
 .gchip{font-variant-numeric:tabular-nums}
 .stack-table tr{border-radius:var(--radius-lg)}
 @media (prefers-reduced-motion:reduce){#view{animation:none}}
+
+/* School calendar: event cards (Termbook layout) */
+.cal{display:flex;flex-direction:column;gap:var(--space-2)}
+.calrow{display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4) var(--space-3) var(--space-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);transition:box-shadow var(--dur-2),border-color var(--dur-2)}
+.calrow .calmark{align-self:stretch;border-radius:3px;background:var(--primary)}
+.calrow[data-kind=open] .calmark{background:var(--gold-strong)}.calrow[data-kind=break] .calmark{background:var(--info)}.calrow[data-kind=vacation] .calmark{background:var(--success)}.calrow[data-kind=event] .calmark{background:var(--text-faint)}
+.calbody{min-width:0}.calbody strong{display:block;overflow-wrap:anywhere;font-weight:700}.calbody .hint{margin-top:2px}
+.calside{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-2)}
+.calrow[data-state=past]{opacity:.62}
+.calrow[data-state=now]{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.calrow[data-state=next]{border-color:var(--accent)}
+.chip.st-now{background:var(--primary-soft);color:var(--primary)}.chip.st-next{background:var(--warning-soft);color:var(--warning)}
+@media (max-width:640px){.calrow{grid-template-columns:6px minmax(0,1fr)}.calside{grid-column:2;justify-content:flex-start}.toolbar .add-date{flex:1 1 100%;width:100%}}
