@@ -1,6 +1,6 @@
 import { h, mount, empty, skeleton } from "../lib/dom.js";
 import { state, roleOf } from "../lib/store.js";
-import { studentsOnce, listSheets, allSheets, loadSheet, loadRemarks, loadTerm, exportCollection, loadStudentAttendance } from "../lib/data.js";
+import { studentsOnce, listSheets, sheetsForKeys, remarksForKeys, loadSheet, loadRemarks, loadTerm, exportCollection, loadStudentAttendance } from "../lib/data.js";
 import { isEnrolled, classKey as makeKey } from "../lib/students.js";
 import { buildClassCards, rankAcrossArms } from "../lib/reportcard.js";
 import { levelOf, isLevel, inScope, loadScopedSheet, armKeysOf } from "../lib/scope.js";
@@ -67,8 +67,8 @@ async function classData(key, upTo) {
   const s = state.school; const session = s.current.session;
   const whole = isLevel(key); const across = whole || rankAcrossArms(s); const level = levelOf(key);
   const ranked = (await studentsOnce()).filter((x) => isEnrolled(x) && (across ? x.class === level : x.classKey === key)); const roster = whole ? ranked : ranked.filter((x) => x.classKey === key);
-  const sheets = across ? (await allSheets(session)).filter((sh) => levelOf(sh.classKey) === level) : await listSheets(session, key);
-  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await loadRemarks(session, t, whole ? null : key).catch(() => ({})); byTerm[t] = buildClassCards({ roster: ranked, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }).filter((c) => whole || c.classKey === key); }
+  const armKeys = armKeysOf(s.structure, level); const sheets = across ? await sheetsForKeys(session, armKeys) : await listSheets(session, key);
+  const byTerm = {}; for (let t = 1; t <= upTo; t++) { const remarks = await remarksForKeys(session, t, whole ? armKeys : [key]); byTerm[t] = buildClassCards({ roster: ranked, sheets, term: t, session, school: { ...s, id: s.id }, attendance: {}, remarks }).filter((c) => whole || c.classKey === key); }
   return { roster, byTerm };
 }
 async function classWeeklyAttendance(key, roster, term) {
@@ -132,11 +132,12 @@ export async function progressView(host) {
   }
   if (!options.length) return mount(host, h("h1", {}, "Progress"), empty("Nothing to track yet", "You will see your classes and subjects here once the school admin has assigned them."));
   const jump = (() => { try { const j = JSON.parse(sessionStorage.getItem("tb-progress") || "null"); sessionStorage.removeItem("tb-progress"); return j; } catch { return null; } })();
-  const id = (o) => `${o.type}:${o.key}:${o.subject || ""}`; let cur = options.find((o) => jump && o.type === jump.mode && o.key === jump.key && (o.subject || "") === (jump.subject || "")) || options.find((o) => id(o) === localStorage.getItem("tb-progress-pick")) || options[0];
+  const id = (o) => `${o.type}:${o.key}:${o.subject || ""}`; let cur = options.find((o) => jump && o.type === jump.mode && o.key === jump.key && (o.subject || "") === (jump.subject || "")) || (admin ? options.find((o) => id(o) === localStorage.getItem("tb-progress-pick")) : null) || options[0];
   const body = h("div", {}); const subjSel = admin ? select([["", "All subjects (class overview)"], ...subjectsForClass(s.structure, cur.key.split("|")[0]).map((x) => [x, x])], jump?.mode === "subject" ? jump.subject : "", { "aria-label": "Subject", onchange: () => show() }) : null;
   const sel = select(options.map((o) => [id(o), o.label]), id(cur), { "aria-label": "Class or subject to track", onchange: (e) => { cur = options.find((o) => id(o) === e.target.value); localStorage.setItem("tb-progress-pick", e.target.value); if (subjSel) { subjSel.replaceChildren(...[["", "All subjects (class overview)"], ...subjectsForClass(s.structure, cur.key.split("|")[0]).map((x) => [x, x])].map(([v, l]) => h("option", { value: v }, l))); } show(); } });
+  const picks = () => { const row = h("div", { class: "chips", role: "tablist", "aria-label": "Class or subject to track" }); const draw = () => row.replaceChildren(...options.map((o) => h("button", { type: "button", role: "tab", "aria-selected": String(o === cur), onclick: () => { cur = o; draw(); show(); } }, o.type === "class" ? o.label : o.label))); draw(); return row; };
   const back = (fn) => h("button", { class: "btn btn-sm", type: "button", onclick: fn }, "← Back");
-  mount(host, h("h1", {}, "Progress"), h("p", { class: "muted" }, "Track a class or subject as a group, then open a student to see their progress."), h("div", { class: "toolbar" }, sel, subjSel), body);
+  mount(host, h("h1", {}, "Progress"), h("p", { class: "muted" }, "Track a class or subject as a group, then open a student to see their progress."), admin || options.length < 2 ? h("div", { class: "toolbar" }, sel, subjSel) : picks(), body);
   function openStudent(sid, ctx) {
     const mode = admin ? (subjSel?.value ? "subject" : "class") : cur.type; const again = () => show();
     if (mode === "class") {

@@ -56,7 +56,7 @@ async function route() {
   if (!state.user) { setBare(true); document.title = APP_NAME; return mount(view, a === "register" ? authView("register") : a === "forgot" ? forgotView() : authView("login")); }
   if (!state.profile && !state.isOwner) return; // onboarding handled by boot
   const role = navRole(); const items = navItems(role);
-  if (full === "#/more") { $("#page-title").textContent = "More"; return mount(view, h("h1", {}, "More"), h("div", { class: "list" }, items.map(([href, label]) => h("a", { class: "row-card", href }, label)))); }
+  if (full === "#/more") { $("#page-title").textContent = "More"; return mount(view, h("h1", {}, "More"), h("div", { class: "more-grid" }, items.map(([href, label, ic]) => h("a", { class: "more-tile", href }, svg(ICONS[ic] || ICONS.log), h("span", {}, label))))); }
   if (!items.some((n) => n[0] === path)) { location.hash = items[0][0]; return; }
   $("#school-name").textContent = state.school?.name || (state.isOwner ? "School owner" : "");
   document.querySelectorAll("#side-nav a,#tab-nav a").forEach((x) => { const on = x.getAttribute("href") === path; on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });

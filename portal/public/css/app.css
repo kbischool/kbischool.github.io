@@ -599,3 +599,11 @@ a.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:
 .calrow[data-state=next]{border-color:var(--accent)}
 .chip.st-now{background:var(--primary-soft);color:var(--primary)}.chip.st-next{background:var(--warning-soft);color:var(--warning)}
 @media (max-width:640px){.calrow{grid-template-columns:6px minmax(0,1fr)}.calside{grid-column:2;justify-content:flex-start}.toolbar .add-date{flex:1 1 100%;width:100%}}
+
+/* More: icon tiles (Termbook layout) */
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:var(--space-3)}
+.more-tile{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);min-height:6.25rem;padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);color:var(--text);font-weight:700;font-size:var(--step-0);letter-spacing:-.01em;text-decoration:none;transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2),border-color var(--dur-2)}
+.more-tile svg{width:24px;height:24px;fill:none;stroke:var(--primary);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.more-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:var(--border-strong)}
+.more-tile:active{transform:scale(.98)}
+@media (max-width:420px){.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}.more-tile{min-height:5.5rem;padding:var(--space-3) var(--space-4)}}
