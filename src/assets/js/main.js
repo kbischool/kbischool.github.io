@@ -297,5 +297,19 @@
     filterDocs();
   }
 
+  /* School calendar: flag what is on now and what is next, using the visitor's own date */
+  var calRows = $$('[data-cal-row]');
+  if (calRows.length) {
+    var d = new Date(); var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var next = null;
+    calRows.forEach(function (r) {
+      var from = r.getAttribute('data-from'), to = r.getAttribute('data-to'), flag = $('[data-cal-flag]', r);
+      if (to < today) { r.classList.add('is-past'); return; }
+      if (from <= today) { r.classList.add('is-now'); if (flag) { flag.textContent = 'On now'; flag.hidden = false; } return; }
+      if (!next) next = r;
+    });
+    if (next) { next.classList.add('is-next'); var nf = $('[data-cal-flag]', next); if (nf) { nf.textContent = 'Next'; nf.hidden = false; } }
+  }
+
   onScroll();
 })();

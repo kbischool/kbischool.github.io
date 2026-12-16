@@ -165,6 +165,60 @@ ${content}
   if (existsSync(join(docsDir, 'files'))) cpSync(join(docsDir, 'files'), join(out, 'documents/files'), { recursive: true });
 }
 
+
+/* ---- School calendar (src/calendar/calendar.json, edited once a session) -------------------- */
+const calFile = join(src, 'calendar', 'calendar.json');
+if (existsSync(calFile)) {
+  const cal = JSON.parse(read(calFile));
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  const parse = (iso, where) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) fail(`calendar.json: ${where} must be YYYY-MM-DD, got "${iso}"`);
+    const d = new Date(iso + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) fail(`calendar.json: ${where} is not a real date: ${iso}`);
+    return d;
+  };
+  const day = (d) => `${DAYS[d.getUTCDay()]} ${ord(d.getUTCDate())}`;
+  const full = (d) => `${day(d)} ${MONTHS[d.getUTCMonth()]}, ${d.getUTCFullYear()}`;
+  const fmtFrom = (r, a, b) => (r.pair && b ? `${day(a)} &amp; ${day(b)} ${MONTHS[b.getUTCMonth()]}, ${b.getUTCFullYear()}` : full(a));
+  const short = (d) => `${DAYS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+  const KINDS = { term: 'term', open: 'open', break: 'break', vacation: 'vacation' };
+  let prevEnd = null;
+  const terms = cal.terms.map((t, ti) => ({
+    name: t.name, n: ti + 1,
+    rows: t.rows.map((r, ri) => {
+      const where = `${t.name} row ${ri + 1}`;
+      if (!KINDS[r.kind]) fail(`calendar.json: ${where} has unknown kind "${r.kind}"`);
+      const a = parse(r.from, `${where} "from"`); const b = r.to ? parse(r.to, `${where} "to"`) : null;
+      if (b && b < a) fail(`calendar.json: ${where} ends before it starts`);
+      return { ...r, a, b };
+    })
+  }));
+  for (const t of terms) { const first = t.rows[0]; if (prevEnd && first.a <= prevEnd) fail(`calendar.json: ${t.name} starts before the previous term ends`); prevEnd = (t.rows[t.rows.length - 1].b || t.rows[t.rows.length - 1].a); }
+  const nextDay = parse(cal.next.date, '"next" date');
+  const rowAttrs = (r) => `data-cal-row data-from="${r.from}" data-to="${r.to || r.from}"`;
+  const tableFor = (t) => `<article class="card cal-term cal-term--${t.n}" aria-labelledby="cal-t${t.n}">
+      <h2 id="cal-t${t.n}" class="cal-term-name">${esc(t.name)}</h2>
+      <div class="table-wrap mt-4"><table class="table cal-table">
+        <thead><tr><th scope="col">Event</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Duration</th></tr></thead>
+        <tbody>${t.rows.map((r) => `
+          <tr class="cal-row cal-row--${r.kind}" ${rowAttrs(r)}><td data-label="Event">${esc(r.label)}<span class="cal-flag" data-cal-flag hidden></span></td><td data-label="From">${fmtFrom(r, r.a, r.b)}</td><td data-label="To">${r.b && !r.pair ? full(r.b) : '&ndash;'}</td><td class="num" data-label="Duration"><span class="badge cal-badge cal-badge--${t.n}">${esc(r.duration)}</span></td></tr>`).join('')}
+        </tbody></table></div>
+    </article>`;
+  const calTerms = terms.map(tableFor).join('\n');
+  const calNext = `<div class="callout callout--gold cal-next"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong>${esc(cal.next.label)} on ${full(nextDay)}.</strong></span></div>`;
+  const calNotes = `<ul class="cal-notes">${cal.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  /* compact strip for the home page: term start and end dates only */
+  const homeTerms = terms.map((t) => { const r = t.rows[0]; return `<li class="cal-glance-item" data-cal-row data-from="${r.from}" data-to="${r.to}"><span class="badge cal-badge cal-badge--${t.n}">${esc(t.name)}</span><strong>${short(r.a)} &ndash; ${short(r.b)}</strong><span class="small muted">${r.b.getUTCFullYear() === r.a.getUTCFullYear() ? r.a.getUTCFullYear() : r.a.getUTCFullYear() + '/' + r.b.getUTCFullYear()} &middot; ${esc(r.duration)}</span><span class="cal-flag" data-cal-flag hidden></span></li>`; }).join('');
+  const subs = {
+    calendar_session: esc(cal.session), calendar_source: esc(cal.source), calendar_terms: calTerms, calendar_next: calNext, calendar_notes: calNotes,
+    calendar_home: `<ul class="cal-glance">${homeTerms}</ul>`
+  };
+  for (const p of pages) p.body = p.body.replace(/\{\{(calendar_\w+)\}\}/g, (all, k) => (k in subs ? subs[k] : all));
+  for (const p of pages) for (const k of ['title', 'description', 'h1', 'lede', 'crumb']) if (p.meta[k]) p.meta[k] = p.meta[k].replace(/\{\{(calendar_\w+)\}\}/g, (all, kk) => (kk in subs ? subs[kk] : all));
+}
+
 const sameAs = [
   'https://www.facebook.com/kbischoolsibadan/',
   'https://x.com/kbi_schools',

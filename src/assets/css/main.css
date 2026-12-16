@@ -526,3 +526,30 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .hero-cta--portals .btn .icon{width:1.1rem;height:1.1rem;margin-right:.45rem}
 .maxw-card.article{max-width:46rem}.article .prose{max-width:none}.article .prose p{line-height:1.7}
 .tile-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+
+/* School calendar */
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-5)}
+.cal-grid{display:grid;gap:var(--space-5)}
+.cal-term{border-top:4px solid var(--brand)}
+.cal-term--2{border-top-color:var(--gold)}
+.cal-term--3{border-top-color:var(--brand-bright)}
+.cal-term-name{font-size:var(--step-1)}
+.cal-table td{color:var(--text)}
+@media (min-width:48rem){.cal-table td:first-child{white-space:nowrap}}
+@media (max-width:47.99rem){.cal-table td[data-label="Event"]::before{display:none}.cal-table td[data-label="Event"]{font-size:var(--step-0)}}
+.cal-row--vacation td{color:var(--muted)}
+.cal-badge{background:var(--brand-soft);color:var(--text)}
+.cal-badge--2{background:color-mix(in oklab,var(--gold) 28%,var(--surface))}
+.cal-badge--3{background:color-mix(in oklab,var(--brand-bright) 22%,var(--surface))}
+.cal-flag{display:inline-block;margin-left:.6rem;padding:.1rem .5rem;border-radius:var(--radius-pill);background:var(--brand);color:#fff;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.cal-flag[hidden]{display:none}
+.is-past{opacity:.55}
+.is-now td{background:var(--brand-soft)}
+.is-next .cal-flag{background:var(--gold-strong);color:#101a2f}
+.cal-notes{margin:var(--space-3) 0 0;padding-left:1.2rem;display:grid;gap:var(--space-2);color:var(--muted)}
+.cal-glance{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
+@media (min-width:48rem){.cal-glance{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cal-glance-item{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-4);border:var(--border);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--shadow-s)}
+.cal-glance-item strong{font-size:var(--step-1)}
+.cal-glance-item.is-now{border-color:var(--brand);background:var(--brand-soft)}
+@media print{.cal-head .btn,.nav,.site-header,.site-footer{display:none!important}.is-past{opacity:1}}
