@@ -149,6 +149,8 @@ describe("student management", () => {
     await assertSucceeds(updateDoc(doc(as("adm1"), "schools/s1"), { report: { heading: "X" }, branding: { logo: "data:image/png;base64,AA" } }));
     await assertFails(updateDoc(doc(as("ctch"), "schools/s1"), { report: { heading: "Y" } }));
     await assertSucceeds(updateDoc(doc(as("adm1"), "publicSchools/s1"), { name: "One", state: "Lagos", lga: "Ikeja", branding: { logo: "data:image/png;base64,AA" } }));
+    await assertSucceeds(updateDoc(doc(as("adm1"), "publicSchools/s1"), { name: "One", state: "Lagos", lga: "Ikeja", calendar: [{ id: "a", title: "Open day", kind: "open", start: "2027-02-17", end: "2027-02-17", note: "" }] }));
+    await assertFails(updateDoc(doc(as("ctch"), "publicSchools/s1"), { name: "One", state: "Lagos", lga: "Ikeja", calendar: [] }));
   });
   it("a linked parent can read and edit the family, health and emergency details of their own child only", async () => {
     const p = as("parent1"), info = (db, id) => doc(db, `schools/s1/students/${id}/private/info`);

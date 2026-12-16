@@ -1,7 +1,7 @@
 /** School calendar: dated events (terms, open days, breaks, vacations, PTA...). Stored in schools/{id}/events/{id}. */
 import { db, auth } from "./firebase.js";
 import { effectiveSchoolId } from "./store.js";
-import { collection, doc, getDocs, setDoc, deleteDoc, query, limit, serverTimestamp } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, query, limit, serverTimestamp } from "firebase/firestore";
 
 export const KINDS = { term: "Term", open: "Open day", break: "Mid-term break", vacation: "Vacation", event: "Event" };
 const c = (sid) => collection(db, `schools/${sid || effectiveSchoolId()}/events`);
@@ -49,3 +49,23 @@ export const saveEvent = (e, sid) => setDoc(ref(e.id || crypto.randomUUID(), sid
 export const removeEvent = (id, sid) => deleteDoc(ref(id, sid));
 /** Adds the Oyo State 2026/2027 calendar. Safe to run twice: each entry has a fixed id. */
 export const seedOyoCalendar = (sid) => Promise.all(OYO_2026_2027.map((e) => saveEvent(e, sid)));
+
+/** The public copy of the calendar: only what the school website shows (no uploader, no internal fields). Sorted by date. */
+export function publicCalendar(list) {
+  return [...list].filter((e) => e && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.start || ""))
+    .sort((a, b) => a.start.localeCompare(b.start) || (a.end || a.start).localeCompare(b.end || b.start))
+    .map((e) => ({ id: String(e.id), title: String(e.title).slice(0, 120), kind: KINDS[e.kind] ? e.kind : "event", start: e.start, end: /^\d{4}-\d{2}-\d{2}$/.test(e.end || "") && e.end >= e.start ? e.end : e.start,
+      note: e.note && e.note !== "Oyo State calendar" ? String(e.note).slice(0, 160) : "" }));
+}
+/**
+ * Keeps the school website's calendar in step with this one (publicSchools/{id}.calendar, which anyone may read).
+ * Called after every add, change or delete, and when an admin opens the calendar. Returns "updated", "same" or "skipped".
+ * Throws only when the public record exists but cannot be written, so the screen can warn the admin.
+ */
+export async function syncPublicCalendar(list, sid) {
+  const id = sid || effectiveSchoolId(); const pubRef = doc(db, `publicSchools/${id}`);
+  const snap = await getDoc(pubRef); if (!snap.exists()) return "skipped";
+  const want = publicCalendar(list); const have = snap.data().calendar;
+  if (JSON.stringify(have || []) === JSON.stringify(want)) return "same";
+  await updateDoc(pubRef, { calendar: want }); return "updated";
+}

@@ -1,16 +1,19 @@
 # School calendar
 
-The calendar page (`calendar.html`), the "term dates" strip on the home page and the menu and footer links all come from one file:
+The website calendar (`/calendar.html`, and the "term dates" strip on the home page) shows what is **on now**, what is **next**, and a **timeline** of everything coming up. Dates are compared with the visitor's own date, so nothing needs editing as the session moves on.
 
-`src/calendar/calendar.json`
+## Two places the dates come from
 
-## Each new session
+1. **The KBI Portal (the normal way).** Admin → Calendar → *Add a date*, *Edit* or *Delete*. Every change is copied to the school's public record (`publicSchools/{id}.calendar`), and the website reads it on each visit. Opening the Calendar page as an admin also re-copies it, so nothing is missed.
+   Once the portal holds the session's terms (for example after pressing *Load 2026/2027 calendar*), the website shows the portal's list only. Until then the website shows the built-in dates below plus anything the admin has added.
+2. **`src/calendar/calendar.json` (built-in fallback).** Shown if the portal has no terms yet or cannot be reached. Edit it on GitHub (pencil icon) and commit; the site republishes in 2 to 3 minutes. The build stops with a clear message if a date is invalid or terms overlap.
 
-1. Open `src/calendar/calendar.json` on GitHub and press the pencil icon.
-2. Change `session`, `title`, `source` and every date (format `YYYY-MM-DD`) to match the new Ministry circular. Keep the same shape: three terms, each with resumption, open day, mid-term break and vacation.
-3. Update `next` (when the following session begins) and `notes` if the circular changed them.
-4. Commit. The site rebuilds and publishes by itself.
+## Start of each session
 
-`pair: true` on a row shows two consecutive days ("Thursday 29th & Friday 30th October"). `duration` is shown exactly as written. The build stops with a clear message if a date is not a real date, a row ends before it starts, or a term starts before the last one ended.
+1. In the portal: Admin → Calendar → add the new session's terms, open days, breaks and vacations (or load the ministry calendar if the portal offers it).
+2. Optional: update `src/calendar/calendar.json` with the same dates so the fallback is current.
 
-The page marks "On now" and "Next" using the visitor's own date, so nothing else needs editing during the session. The KBI Portal has its own calendar (Admin → Calendar) that is seeded separately.
+## One-time setup
+
+Publish the latest `portal/firestore.rules` (Firebase Console → Firestore → Rules → Publish). Without it the portal still saves events but shows a warning that the website copy could not be updated.
+The deploy workflow passes `VITE_FIREBASE_PROJECT_ID`, which the site build uses to find the public record.

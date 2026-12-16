@@ -42,7 +42,7 @@ service cloud.firestore {
       allow create: if isOwner();
       allow update: if isOwner() || (isAdmin(sid)
         && get(/databases/$(db)/documents/schools/$(sid)).data.status == 'verified'
-        && request.resource.data.keys().hasOnly(['name', 'state', 'lga', 'structure', 'branding'])
+        && request.resource.data.keys().hasOnly(['name', 'state', 'lga', 'structure', 'branding', 'calendar'])
         && request.resource.data.state == resource.data.state && request.resource.data.lga == resource.data.lga);
       allow delete: if isOwner();
     }

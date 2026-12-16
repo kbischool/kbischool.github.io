@@ -197,22 +197,28 @@ if (existsSync(calFile)) {
   }));
   for (const t of terms) { const first = t.rows[0]; if (prevEnd && first.a <= prevEnd) fail(`calendar.json: ${t.name} starts before the previous term ends`); prevEnd = (t.rows[t.rows.length - 1].b || t.rows[t.rows.length - 1].a); }
   const nextDay = parse(cal.next.date, '"next" date');
-  const rowAttrs = (r) => `data-cal-row data-from="${r.from}" data-to="${r.to || r.from}"`;
   const tableFor = (t) => `<article class="card cal-term cal-term--${t.n}" aria-labelledby="cal-t${t.n}">
-      <h2 id="cal-t${t.n}" class="cal-term-name">${esc(t.name)}</h2>
+      <h3 id="cal-t${t.n}" class="cal-term-name">${esc(t.name)}</h3>
       <div class="table-wrap mt-4"><table class="table cal-table">
         <thead><tr><th scope="col">Event</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Duration</th></tr></thead>
         <tbody>${t.rows.map((r) => `
-          <tr class="cal-row cal-row--${r.kind}" ${rowAttrs(r)}><td data-label="Event">${esc(r.label)}<span class="cal-flag" data-cal-flag hidden></span></td><td data-label="From">${fmtFrom(r, r.a, r.b)}</td><td data-label="To">${r.b && !r.pair ? full(r.b) : '&ndash;'}</td><td class="num" data-label="Duration"><span class="badge cal-badge cal-badge--${t.n}">${esc(r.duration)}</span></td></tr>`).join('')}
+          <tr><td data-label="Event">${esc(r.label)}</td><td data-label="From">${fmtFrom(r, r.a, r.b)}</td><td data-label="To">${r.b && !r.pair ? full(r.b) : '&ndash;'}</td><td class="num" data-label="Duration">${esc(r.duration)}</td></tr>`).join('')}
         </tbody></table></div>
     </article>`;
-  const calTerms = terms.map(tableFor).join('\n');
-  const calNext = `<div class="callout callout--gold cal-next"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong>${esc(cal.next.label)} on ${full(nextDay)}.</strong></span></div>`;
+  /* the timeline is drawn in the browser from this list; the tables are the no-JavaScript fallback */
+  const titleOf = (t, r) => (r.kind === 'term' ? r.label : r.kind === 'vacation' ? `Vacation after ${t.name}` : `${t.name} ${r.label}`);
+  const events = terms.flatMap((t) => t.rows.map((r) => ({ id: `${t.n}-${r.kind}`, title: titleOf(t, r), kind: r.kind, start: r.from, end: r.to || '', note: r.duration || '' })));
+  events.push({ id: 'next-session', title: cal.next.label, kind: 'term', start: cal.next.date, end: '', note: '' });
+  const calData = `<script type="application/json" id="cal-data">${JSON.stringify({ session: cal.session, events }).replace(/</g, '\\u003c')}</script>`;
+  const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || '').trim();
+  const calFeed = projectId ? `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/publicSchools?pageSize=10` : '';
+  const calTerms = `<noscript><div class="cal-grid">${terms.map(tableFor).join('\n')}</div></noscript>`;
+  const calFixtures = `<ul class="checklist mt-4">${(cal.fixtures || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`;
   const calNotes = `<ul class="cal-notes">${cal.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
-  /* compact strip for the home page: term start and end dates only */
-  const homeTerms = terms.map((t) => { const r = t.rows[0]; return `<li class="cal-glance-item" data-cal-row data-from="${r.from}" data-to="${r.to}"><span class="badge cal-badge cal-badge--${t.n}">${esc(t.name)}</span><strong>${short(r.a)} &ndash; ${short(r.b)}</strong><span class="small muted">${r.b.getUTCFullYear() === r.a.getUTCFullYear() ? r.a.getUTCFullYear() : r.a.getUTCFullYear() + '/' + r.b.getUTCFullYear()} &middot; ${esc(r.duration)}</span><span class="cal-flag" data-cal-flag hidden></span></li>`; }).join('');
+  /* fallback for the home page strip: the three term spans (the browser swaps in what is on now and next) */
+  const homeTerms = terms.map((t) => { const r = t.rows[0]; return `<li class="cal-glance-item"><span class="badge cal-badge cal-badge--${t.n}">${esc(t.name)}</span><strong>${short(r.a)} &ndash; ${short(r.b)}</strong><span class="small muted">${esc(r.duration)}</span></li>`; }).join('');
   const subs = {
-    calendar_session: esc(cal.session), calendar_source: esc(cal.source), calendar_terms: calTerms, calendar_next: calNext, calendar_notes: calNotes,
+    calendar_session: esc(cal.session), calendar_source: esc(cal.source), calendar_terms: calTerms, calendar_data: calData, calendar_feed: esc(calFeed), calendar_notes: calNotes, calendar_fixtures: calFixtures,
     calendar_home: `<ul class="cal-glance">${homeTerms}</ul>`
   };
   for (const p of pages) p.body = p.body.replace(/\{\{(calendar_\w+)\}\}/g, (all, k) => (k in subs ? subs[k] : all));

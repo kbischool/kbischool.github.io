@@ -1,5 +1,5 @@
 {
-  "_help": "Edit this file once a session (see docs/CALENDAR.md). Dates are YYYY-MM-DD. 'to' is optional. 'pair' shows two consecutive days as 'Thursday 29th & Friday 30th October, 2026'. 'duration' is shown as written in the Ministry circular.",
+  "_help": "Edit this file once a session (see docs/CALENDAR.md). Dates are YYYY-MM-DD. 'to' is optional. 'pair' shows two consecutive days as 'Thursday 29th & Friday 30th October, 2026'. 'duration' is shown as written in the Ministry circular. Events added by the admin in the KBI Portal (Calendar) also appear on the website, and once the portal holds the session's term dates it becomes the only source. 'fixtures' are the yearly recurring items.",
   "session": "2026/2027",
   "title": "2026/2027 Academic Session Calendar",
   "source": "Oyo State Ministry of Education, Science and Technology, circular of 19th August, 2026",
@@ -7,36 +7,120 @@
     {
       "name": "1st Term",
       "rows": [
-        { "kind": "term", "label": "1st Term Resumption", "from": "2026-09-14", "to": "2026-12-11", "duration": "13 Weeks" },
-        { "kind": "open", "label": "Open Day", "from": "2026-10-28", "duration": "1 Day" },
-        { "kind": "break", "label": "Mid-Term Break", "from": "2026-10-29", "to": "2026-10-30", "pair": true, "duration": "2 Days" },
-        { "kind": "vacation", "label": "Vacation", "from": "2026-12-14", "to": "2027-01-01", "duration": "3 Weeks" }
+        {
+          "kind": "term",
+          "label": "1st Term Resumption",
+          "from": "2026-09-14",
+          "to": "2026-12-11",
+          "duration": "13 Weeks"
+        },
+        {
+          "kind": "open",
+          "label": "Open Day",
+          "from": "2026-10-28",
+          "duration": "1 Day"
+        },
+        {
+          "kind": "break",
+          "label": "Mid-Term Break",
+          "from": "2026-10-29",
+          "to": "2026-10-30",
+          "pair": true,
+          "duration": "2 Days"
+        },
+        {
+          "kind": "vacation",
+          "label": "Vacation",
+          "from": "2026-12-14",
+          "to": "2027-01-01",
+          "duration": "3 Weeks"
+        }
       ]
     },
     {
       "name": "2nd Term",
       "rows": [
-        { "kind": "term", "label": "2nd Term Resumption", "from": "2027-01-04", "to": "2027-04-02", "duration": "13 Weeks" },
-        { "kind": "open", "label": "Open Day", "from": "2027-02-17", "duration": "1 Day" },
-        { "kind": "break", "label": "Mid-Term Break", "from": "2027-02-18", "to": "2027-02-19", "pair": true, "duration": "2 Days" },
-        { "kind": "vacation", "label": "Vacation", "from": "2027-04-05", "to": "2027-04-23", "duration": "3 Weeks" }
+        {
+          "kind": "term",
+          "label": "2nd Term Resumption",
+          "from": "2027-01-04",
+          "to": "2027-04-02",
+          "duration": "13 Weeks"
+        },
+        {
+          "kind": "open",
+          "label": "Open Day",
+          "from": "2027-02-17",
+          "duration": "1 Day"
+        },
+        {
+          "kind": "break",
+          "label": "Mid-Term Break",
+          "from": "2027-02-18",
+          "to": "2027-02-19",
+          "pair": true,
+          "duration": "2 Days"
+        },
+        {
+          "kind": "vacation",
+          "label": "Vacation",
+          "from": "2027-04-05",
+          "to": "2027-04-23",
+          "duration": "3 Weeks"
+        }
       ]
     },
     {
       "name": "3rd Term",
       "rows": [
-        { "kind": "term", "label": "3rd Term Resumption", "from": "2027-04-26", "to": "2027-07-30", "duration": "14 Weeks" },
-        { "kind": "open", "label": "Open Day", "from": "2027-06-09", "duration": "1 Day" },
-        { "kind": "break", "label": "Mid-Term Break", "from": "2027-06-10", "to": "2027-06-11", "pair": true, "duration": "2 Days" },
-        { "kind": "vacation", "label": "Vacation", "from": "2027-08-02", "to": "2027-09-10", "duration": "6 Weeks" }
+        {
+          "kind": "term",
+          "label": "3rd Term Resumption",
+          "from": "2027-04-26",
+          "to": "2027-07-30",
+          "duration": "14 Weeks"
+        },
+        {
+          "kind": "open",
+          "label": "Open Day",
+          "from": "2027-06-09",
+          "duration": "1 Day"
+        },
+        {
+          "kind": "break",
+          "label": "Mid-Term Break",
+          "from": "2027-06-10",
+          "to": "2027-06-11",
+          "pair": true,
+          "duration": "2 Days"
+        },
+        {
+          "kind": "vacation",
+          "label": "Vacation",
+          "from": "2027-08-02",
+          "to": "2027-09-10",
+          "duration": "6 Weeks"
+        }
       ]
     }
   ],
-  "next": { "label": "First term 2027/2028 session begins", "date": "2027-09-13" },
+  "next": {
+    "label": "First term 2027/2028 session begins",
+    "date": "2027-09-13"
+  },
   "notes": [
     "Full academic programme should commence on the first day of each term.",
     "All public holidays are to be observed as may be directed by the Federal and State Governments.",
     "All public and private schools are to adhere strictly to the school calendar.",
     "Schools operating international curricula that wish to adopt academic dates outside the approved calendar shall apply for calendar flexibility in accordance with the prescribed guidelines."
+  ],
+  "fixtures": [
+    "Cultural Day: March",
+    "Inter-House Sports & Founders' Day: annually",
+    "Career Day",
+    "Entrance / Scholarship exams: school holidays",
+    "WAEC registration: Oct–Nov for SSS3",
+    "BECE & Common Entrance: July",
+    "End-of-Year Graduation: end of third term"
   ]
 }

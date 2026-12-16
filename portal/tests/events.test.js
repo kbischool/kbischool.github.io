@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 vi.mock("../src/lib/firebase.js", () => ({ db: {}, auth: { currentUser: { uid: "u" } } }));
-vi.mock("firebase/firestore", () => ({ collection: vi.fn(), doc: vi.fn(), getDocs: vi.fn(), setDoc: vi.fn(), deleteDoc: vi.fn(), getDoc: vi.fn(), query: vi.fn(), limit: vi.fn(), serverTimestamp: vi.fn() }));
+vi.mock("firebase/firestore", () => ({ collection: vi.fn(), doc: vi.fn(), getDocs: vi.fn(), setDoc: vi.fn(), deleteDoc: vi.fn(), getDoc: vi.fn(), updateDoc: vi.fn(), query: vi.fn(), limit: vi.fn(), serverTimestamp: vi.fn() }));
 const E = await import("../src/lib/events.js");
 const F = await import("../src/lib/files.js");
 
@@ -24,6 +24,23 @@ describe("school calendar", () => {
   it("writes dates in plain words", () => {
     expect(E.rangeText("2026-09-14")).toBe("Mon 14 Sep 2026");
     expect(E.rangeText("2026-10-29", "2026-10-30")).toBe("Thu 29 Oct to Fri 30 Oct 2026");
+  });
+});
+
+describe("calendar on the school website", () => {
+  it("publishes only what the website shows, in date order", () => {
+    const out = E.publicCalendar([
+      { id: "b", title: "Open day", kind: "open", start: "2027-02-17", end: "", note: "Oyo State calendar", source: "oyo", createdBy: "u" },
+      { id: "a", title: "Term", kind: "term", start: "2026-09-14", end: "2026-12-11", note: "13 weeks" },
+      { id: "x", title: "", kind: "term", start: "2026-09-14" },
+      { id: "y", title: "Bad", kind: "weird", start: "not-a-date" },
+      { id: "z", title: "Odd", kind: "party", start: "2026-11-01", end: "2026-10-01" }
+    ]);
+    expect(out.map((e) => e.id)).toEqual(["a", "z", "b"]);
+    expect(out[0]).toEqual({ id: "a", title: "Term", kind: "term", start: "2026-09-14", end: "2026-12-11", note: "13 weeks" });
+    expect(out[1]).toMatchObject({ kind: "event", end: "2026-11-01" });
+    expect(out[2]).toMatchObject({ end: "2027-02-17", note: "" });
+    expect(Object.keys(out[2]).sort()).toEqual(["end", "id", "kind", "note", "start", "title"]);
   });
 });
 

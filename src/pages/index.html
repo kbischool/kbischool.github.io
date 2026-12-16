@@ -109,7 +109,7 @@ nav: home
       <p class="mt-4">We train students in STEM, Coding &amp; Robotics in collaboration with <strong>Techbase</strong>, whose Academy covers everything from Scratch and Micro:bit to Python, web development and Android apps.</p>
       <p class="mt-4">Computer Studies was upgraded and renamed <strong>Digital Technologies</strong>, now compulsory for every student.</p>
       <div class="tool-chips"><span class="tool-chip">Scratch</span><span class="tool-chip">Micro:bit</span><span class="tool-chip">MakeCode</span><span class="tool-chip">Python</span></div>
-      <p class="mt-6"><a class="btn btn-primary" href="{{base}}ict.html#techbase">See the Techbase courses</a> <a class="btn btn-secondary" href="{{base}}ict.html#education">Our ICT programme</a></p>
+      <p class="btn-row mt-6"><a class="btn btn-primary" href="{{base}}ict.html#techbase">See the Techbase courses</a> <a class="btn btn-secondary" href="{{base}}ict.html#education">Our ICT programme</a></p>
     </div>
     <div class="code-card" aria-hidden="true"><b># a first Python program</b><br>name = <i>"KBI"</i><br>print(<i>"Hello,"</i>, name)<br><br><b># Knowledge in Humility</b></div>
   </div>
@@ -141,7 +141,8 @@ nav: home
       <p class="eyebrow">School calendar</p>
       <h2 id="cal-title">{{calendar_session}} term dates</h2>
     </div>
-    {{calendar_home}}
+    <div data-cal-home data-feed="{{calendar_feed}}">{{calendar_home}}</div>
+    {{calendar_data}}
     <p class="mt-5"><a class="btn btn-secondary" href="{{base}}calendar.html">See the full calendar</a></p>
   </div>
 </section>
