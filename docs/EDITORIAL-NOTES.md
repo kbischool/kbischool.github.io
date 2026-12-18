@@ -38,3 +38,16 @@ No campus photographs are in the repository. The Facilities page uses line icons
 - The old SchoolsFocus site (result checker, LMS) is no longer linked. Results and e-learning point to the KBI Portal. The school runs its own computer-based tests, so the CBT wording on the ICT and Academics pages stays; there is no online CBT link.
 - The public fee page is built from the school's accurate invoice breakdown (`Invoice_Fee_Breakdown_2026-2027.xlsx`). At least 50% of fees must be paid by the first week of resumption. Bank details are not published.
 - Crèche school fees are ₦30,000 in that workbook (PTA/exam ₦2,000, no report card fee); the other classes match the printed bills.
+
+## Open items added during the redesign
+- **News is now data-driven.** Edit `src/data/news.json` only. The home page and News page both build from it. An `expires` date hides a notice automatically; `npm run check` warns when one has expired.
+- **Student graduation speech:** the author's name was removed from the page until the school confirms the student (and parent) consent. Put the name back in `news.html` only after consent.
+- **Babatunde Awoyemi's title** is shown as "Lead Consultant" everywhere, matching the prospectus, brochure and policies. The school must confirm this wording.
+- **Primary 1-5 or Primary 1-6?** Site text and the prospectus say Primary 1-5; both application forms offer Primary 6. Not changed. Please confirm.
+- **PTA Chairman, Administrator and Bursar names** are not shown until confirmed.
+- **STEM demo** on the home page is labelled as a demo of what pupils learn. It does not run real code.
+- **ICT status labels:** only the KBI Portal is marked "Live online" and CBT "On campus". E-payments and E-results are unlabelled until the school confirms they are live.
+- **WhatsApp CTA / "Book a visit":** not added. Confirm that +234 812 690 9498 is the admissions line and that tours are offered.
+
+## Photo shot-list (none exist yet; layouts work without them)
+Hero (main gate or assembly), each class level in a lesson, STEM/robotics session, ICT lab, library, science laboratory, sports/Inter-House day, Graduation. Get written consent for any pupil or staff member shown. WebP under 200 KB each, in `src/assets/img/photos/`.

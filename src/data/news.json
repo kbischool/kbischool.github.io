@@ -1,0 +1,42 @@
+{
+  "_help": "Edit announcements here only. The home page and News page are both built from this file. 'expires' (YYYY-MM-DD) hides a notice automatically after that day. 'where' is a list of 'home' and/or 'news'. 'summary' is the short home-page line.",
+  "announcements": [
+    {
+      "id": "admission-2026-27",
+      "badge": "Admissions",
+      "date": "Throughout the 2026/2027 session",
+      "expires": "2027-09-30",
+      "title": "Admission Open for 2026-2027 Academic Session",
+      "summary": "Admission applications are open all through the 2026/2027 Academic Session. Start online or visit the school’s Administrative Block for an admission form.",
+      "body": "Admission applications are open throughout the 2026/2027 Academic Session at KBI Schools. Parents and guardians can begin the admission process online or visit the school’s Administrative Block to obtain an admission form and receive further guidance. — Management, KBI Schools",
+      "cta": { "label": "Start an application", "href": "register.html#apply" },
+      "where": ["home", "news"]
+    },
+    {
+      "id": "second-term-resumption",
+      "badge": "Term dates",
+      "date": "Mon 4 Jan 2027",
+      "expires": "2027-01-31",
+      "title": "Second Term Resumption",
+      "summary": "School resumes for the Second Term on Monday, 4 January 2027. School bills for the Second Term are the same as the First Term.",
+      "body": "School will resume for the Second Term of the 2026/2027 Academic Session on Monday, 4 January 2027. We warmly welcome all students, parents, teachers and members of the KBI Schools community back for a productive, rewarding and successful term.",
+      "where": ["home", "news"]
+    },
+    {
+      "id": "second-term-bills",
+      "badge": "Fees",
+      "date": "Second Term 2026/2027",
+      "expires": "2027-01-31",
+      "title": "Second Term School Bills",
+      "body": "School bills for the Second Term are the same as the First Term. Parents and guardians are kindly asked to clear any outstanding balance before resumption. Please contact the school office with any questions.",
+      "where": ["news"]
+    }
+  ],
+  "annual": {
+    "badge": "Annual",
+    "date": "Yearly",
+    "title": "Inter-House Sports & Founders’ Day",
+    "summary": "Competitive sports paired with a celebration of the school’s founding.",
+    "cta": { "label": "See all events", "href": "news.html#events" }
+  }
+}

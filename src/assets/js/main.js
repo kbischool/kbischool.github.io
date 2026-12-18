@@ -297,5 +297,116 @@
     filterDocs();
   }
 
+
+  /* Level tabs (academics): panels all show without JavaScript; with it they become tabs */
+  $$('[data-tabs]').forEach(function (wrap, n) {
+    var panels = $$('[data-tab-panel]', wrap);
+    if (panels.length < 2) return;
+    var list = doc.createElement('div'); list.className = 'tab-list'; list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', 'Levels');
+    var tabs = panels.map(function (p, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
+      b.id = 'tab-' + n + '-' + i; b.setAttribute('aria-controls', p.id); b.textContent = p.getAttribute('data-tab-label');
+      p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id); p.tabIndex = 0;
+      list.appendChild(b); return b;
+    });
+    wrap.insertBefore(list, wrap.firstChild);
+    function select(i, focus) {
+      tabs.forEach(function (b, j) { var on = i === j; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; panels[j].hidden = !on; });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { select(i); });
+      b.addEventListener('keydown', function (e) {
+        var k = e.key, to = -1;
+        if (k === 'ArrowRight') to = (i + 1) % tabs.length; else if (k === 'ArrowLeft') to = (i + tabs.length - 1) % tabs.length;
+        else if (k === 'Home') to = 0; else if (k === 'End') to = tabs.length - 1;
+        if (to > -1) { e.preventDefault(); select(to, true); }
+      });
+    });
+    select(0);
+    window.addEventListener('beforeprint', function () { panels.forEach(function (p) { p.hidden = false; }); });
+    window.addEventListener('afterprint', function () { var cur = tabs.map(function (b) { return b.getAttribute('aria-selected') === 'true'; }).indexOf(true); select(cur < 0 ? 0 : cur); });
+  });
+
+  /* Student speech: pull-quote card on the page, full text in a dialog (plain section without JS) */
+  $$('[data-speech]').forEach(function (card) {
+    var full = $('[data-speech-full]', card), title = $('h3', card);
+    if (!full || typeof HTMLDialogElement === 'undefined') return;
+    var dlg = doc.createElement('dialog'); dlg.setAttribute('aria-labelledby', 'speech-title'); dlg.className = 'speech-dialog';
+    var h = doc.createElement('h2'); h.id = 'speech-title'; h.textContent = title ? title.textContent : 'Full speech';
+    var close = doc.createElement('button'); close.type = 'button'; close.className = 'btn btn-primary mt-5'; close.textContent = 'Close';
+    var open = doc.createElement('button'); open.type = 'button'; open.className = 'btn btn-secondary mt-4'; open.textContent = 'Read the full speech';
+    full.hidden = true; dlg.appendChild(h); dlg.appendChild(full); dlg.appendChild(close); card.appendChild(open); card.appendChild(dlg);
+    full.hidden = false; /* visible inside the dialog */
+    open.addEventListener('click', function () { dlg.showModal(); });
+    close.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { open.focus(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  });
+
+  /* STEM demo: tabs for Python, Scratch blocks and a micro:bit LED grid */
+  $$('[data-demo]').forEach(function (demo, n) {
+    var panels = $$('[data-demo-panel]', demo), grid = $('[data-led-grid]', demo);
+    if (grid) { for (var c = 0; c < 25; c++) grid.appendChild(doc.createElement('i')); }
+    var heart = [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 22];
+    var list = doc.createElement('div'); list.className = 'tab-list'; list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', 'Demo languages');
+    var runBtn = doc.createElement('button'); runBtn.type = 'button'; runBtn.className = 'btn btn-primary btn-sm demo-run'; runBtn.textContent = 'Run demo';
+    var current = 0, timers = [];
+    var tabs = panels.map(function (p, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'tab tab--dark'; b.setAttribute('role', 'tab');
+      b.id = 'demo-tab-' + n + '-' + i; p.id = p.id || 'demo-panel-' + n + '-' + i; b.setAttribute('aria-controls', p.id);
+      p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
+      var h = $('h3', p); b.textContent = h ? h.textContent : 'Demo ' + (i + 1); if (h) h.classList.add('sr-only');
+      list.appendChild(b); return b;
+    });
+    demo.insertBefore(list, panels[0]); demo.appendChild(runBtn);
+    function reset() {
+      timers.forEach(clearTimeout); timers = [];
+      $$('[data-demo-out]', demo).forEach(function (o) { if (o.getAttribute('data-demo-out') !== 'microbit') o.textContent = ''; });
+      if (grid) $$('i', grid).forEach(function (i) { i.className = ''; });
+    }
+    function select(i) {
+      current = i; reset();
+      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', i === j ? 'true' : 'false'); b.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { select(i); });
+      b.addEventListener('keydown', function (e) {
+        var to = -1; if (e.key === 'ArrowRight') to = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') to = (i + tabs.length - 1) % tabs.length;
+        if (to > -1) { e.preventDefault(); select(to); tabs[to].focus(); }
+      });
+    });
+    runBtn.addEventListener('click', function () {
+      reset();
+      var kind = panels[current].getAttribute('data-demo-panel'), out = $('[data-demo-out]', panels[current]);
+      if (kind === 'python') { out.textContent = 'Hello, KBI'; }
+      else if (kind === 'scratch') { out.textContent = 'KBI says: Hello, KBI!'; timers.push(setTimeout(function () { out.textContent = ''; }, reduceMotion ? 4000 : 2000)); }
+      else if (kind === 'microbit' && grid) {
+        var cells = $$('i', grid);
+        heart.forEach(function (idx, k) { timers.push(setTimeout(function () { cells[idx].className = 'on'; }, reduceMotion ? 0 : k * 60)); });
+      }
+    });
+    select(0);
+  });
+
+  /* Mobile action bar: hide while scrolling down, show on scroll up; never over form fields or the install prompt */
+  var abar = $('[data-action-bar]');
+  if (abar) {
+    var lastY = window.pageYOffset || 0, typing = false;
+    var setBar = function () {
+      var hide = typing || $('[data-install-card]') || $('[data-update-toast]');
+      abar.classList.toggle('is-hidden', !!hide);
+      root.classList.toggle('has-action-bar', !hide);
+    };
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || 0;
+      if (Math.abs(y - lastY) > 8) { abar.classList.toggle('is-away', y > lastY && y > 200); lastY = y; }
+    }, { passive: true });
+    doc.addEventListener('focusin', function (e) { typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName); setBar(); });
+    doc.addEventListener('focusout', function () { typing = false; setBar(); });
+    setInterval(setBar, 1500);
+    setBar();
+  }
+
   onScroll();
 })();

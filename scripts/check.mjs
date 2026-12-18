@@ -94,6 +94,29 @@ if (existsSync(docFiles)) {
   }
 }
 
+
+// Internal placeholders and conflicting staff titles must never reach parents.
+for (const f of htmlFiles) {
+  const t = readFileSync(join(dist, f), 'utf8');
+  const m = t.match(/(to be confirmed|to be collected|as they are gathered|Consultant \/ Manager|School Consultant)/i);
+  if (m) bad(`${f}: contains "${m[0]}" (internal placeholder or conflicting title)`);
+}
+
+// Every image needs an alt attribute (empty is fine for decoration).
+for (const f of htmlFiles) {
+  const t = readFileSync(join(dist, f), 'utf8');
+  for (const m of t.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) bad(`${f}: <img> without alt: ${m[0].slice(0, 80)}`);
+}
+
+// Announcements past their "expires" date are hidden by the build; remind the editor to tidy news.json.
+{
+  const nf = join(dist, '..', 'src/data/news.json');
+  if (existsSync(nf)) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const a of JSON.parse(readFileSync(nf, 'utf8')).announcements) if (a.expires && a.expires < today) warn.push(`news.json: "${a.title}" expired on ${a.expires} and is hidden; remove or update it`);
+  }
+}
+
 for (const w of warn) console.warn('warning: ' + w);
 if (problems.length) { console.error('\nCHECK FAILED:\n- ' + problems.join('\n- ') + '\n'); process.exit(1); }
 console.log(`Checks passed: ${htmlFiles.length} pages (${htmlFiles.filter((x) => x.startsWith('documents/')).length - 0} in documents/), manifest, service worker precache of ${list.length} files.`);

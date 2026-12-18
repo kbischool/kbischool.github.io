@@ -15,7 +15,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.png">
-  <img src="docs/assets/preview.png" alt="Home page of the KBI Schools website showing the heading Knowledge in Humility, the school crest and quick links to the portal, results, e-learning, CBT and online application">
+  <img src="docs/assets/preview.png" alt="Home page of the KBI Schools website showing the heading Knowledge in Humility, the school crest and an action strip for new parents, current parents and students or staff">
 </picture>
 
 ## About
@@ -24,12 +24,12 @@ The public website of Knowledge Base International Schools (KBI Schools), a priv
 
 ## Features
 
-- Pages for About, Admission, Academics, Facilities, ICT, Portal, Alumni, News & Events and Contact
+- Pages for About, Admission, Academics, Facilities, ICT, Alumni, News & Events and Contact
 - A Register page with an admission application for intending parents and a portal registration request for current parents; both go to the school email
 - The **KBI Portal** (`portal/`): attendance registers, score sheets and report cards for the owner, admins, teachers, students and parents, built on [Termbook](https://github.com/termbook/termbook.github.io) (MIT). See [portal/docs/SETUP.md](portal/docs/SETUP.md)
-- A Portal page that explains the roles, links to the KBI Portal and to Fees & Accounts (the separate school fee system), and lists results, e-learning, CBT and admission links
+- A "Which system do I use?" explainer on the ICT page (`ict.html#which-system`) that says what the KBI Portal and Fees & Accounts are each for, with links to both (they are separate sign-ins)
 - A **Documents & forms** library (`documents.html`): prospectus, brochure, fee schedule, admission and parent forms, handbook and policies, each readable as text and downloadable as PDF (forms also as Word). See [docs/DOCUMENTS.md](docs/DOCUMENTS.md)
-- Quick links to the KBI Portal, Fees & Accounts, e-learning, documents and online application
+- An "I want to…" action strip on the home page (new parent, current parent, student or staff) and a mobile action bar (Portal, Fees, Apply)
 - Admission and contact forms with inline validation that deliver to the school's email
 - Installable on Android and iPhone, with an offline page and an in-page "update ready" prompt
 - Light and dark themes that follow the device and remember the visitor's choice

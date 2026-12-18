@@ -225,6 +225,30 @@ if (existsSync(calFile)) {
   for (const p of pages) for (const k of ['title', 'description', 'h1', 'lede', 'crumb']) if (p.meta[k]) p.meta[k] = p.meta[k].replace(/\{\{(calendar_\w+)\}\}/g, (all, kk) => (kk in subs ? subs[kk] : all));
 }
 
+
+/* ---- News and announcements (src/data/news.json is the single source) ---------------------- */
+const newsFile = join(src, 'data', 'news.json');
+if (existsSync(newsFile)) {
+  const news = JSON.parse(read(newsFile));
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const live = news.announcements.filter((a) => !a.expires || a.expires >= todayIso);
+  for (const a of news.announcements) {
+    if (!a.id || !a.title || !a.badge || !a.body) fail(`news.json: every announcement needs id, badge, title and body (${a.id || a.title || 'unnamed'})`);
+    if (a.expires && !/^\d{4}-\d{2}-\d{2}$/.test(a.expires)) fail(`news.json: ${a.id} "expires" must be YYYY-MM-DD`);
+  }
+  const meta = (badge, date, muted) => `<div class="news-meta"><span class="badge${muted ? ' badge--muted' : ''}">${esc(badge)}</span>${date ? `<span class="date-chip">${esc(date)}</span>` : ''}</div>`;
+  const homeCards = live.filter((a) => (a.where || []).includes('home')).slice(0, 2).map((a) =>
+    `<article class="card news-card reveal">${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.summary || a.body)}</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#announcements">Read more</a></div></article>`);
+  if (news.annual) homeCards.push(`<article class="card news-card reveal">${meta(news.annual.badge, news.annual.date, true)}<h3>${esc(news.annual.title)}</h3><p>${esc(news.annual.summary)}</p><div class="row"><a class="btn btn-ghost" href="{{base}}${news.annual.cta.href}">${esc(news.annual.cta.label)}</a></div></article>`);
+  const newsCards = live.filter((a) => (a.where || []).includes('news')).map((a) =>
+    `<article class="card news-card reveal">${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${a.cta ? `<div class="row"><a class="btn btn-secondary btn-sm" href="{{base}}${a.cta.href}">${esc(a.cta.label)}</a></div>` : ''}</article>`);
+  const nsubs = {
+    news_home: homeCards.join('\n      '),
+    news_announcements: newsCards.length ? newsCards.join('\n      ') : '<p class="muted">There are no current announcements. Please check back soon or ask the school office.</p>'
+  };
+  for (const p of pages) p.body = p.body.replace(/\{\{(news_\w+)\}\}/g, (all, k) => (k in nsubs ? nsubs[k] : all));
+}
+
 const sameAs = [
   'https://www.facebook.com/kbischoolsibadan/',
   'https://x.com/kbi_schools',

@@ -13,10 +13,7 @@ nav: home
         <a class="btn btn-primary" href="{{base}}register.html#apply">Apply for admission <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         <a class="btn btn-secondary" href="{{base}}about.html#about-us">About KBI Schools</a>
       </div>
-      <div class="row hero-cta hero-cta--portals">
-        <a class="btn btn-primary" href="{{base}}portal/"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>KBI Portal</a>
-        <a class="btn btn-primary" href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Fees &amp; Accounts<span class="sr-only"> (opens in a new tab)</span></a>
-      </div>
+      <p class="hero-existing">Already with us? <a href="{{base}}portal/">KBI Portal</a> <span aria-hidden="true">&middot;</span> <a href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer">Fees &amp; Accounts<span class="sr-only"> (opens in a new tab)</span></a></p>
       <ul class="chips">
         <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Est. 2012</li>
         <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg>Crèche to SSS3</li>
@@ -31,13 +28,32 @@ nav: home
 </section>
 
 <section class="container" aria-labelledby="quick-title">
-  <h2 id="quick-title" class="sr-only">Quick access to school systems</h2>
-  <div class="quick">
-    <a class="quick-link" href="{{base}}portal/"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><strong>KBI Portal</strong><span>Attendance, results &amp; report cards</span></a>
-    <a class="quick-link" href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><strong>Fees &amp; Accounts</strong><span>Pay and track school fees<span class="sr-only"> (opens in a new tab)</span></span></a>
-    <a class="quick-link" href="{{base}}portal/"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><strong>E-learning</strong><span>Assignments, notes &amp; timetables</span></a>
-    <a class="quick-link" href="{{base}}documents.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><strong>Documents &amp; forms</strong><span>Prospectus, fees, forms &amp; policies</span></a>
-    <a class="quick-link" href="{{base}}register.html#apply"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><strong>Apply online</strong><span>Admission &amp; parent registration</span></a>
+  <h2 id="quick-title" class="sr-only">I want to&hellip;</h2>
+  <div class="actions">
+    <article class="action-card">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>New parent</h3>
+      <ul>
+        <li><a href="{{base}}register.html#apply">Apply for admission</a></li>
+        <li><a href="{{base}}admission.html#prospectus">Class structure &amp; ages</a></li>
+        <li><a href="{{base}}documents.html">Prospectus &amp; forms</a></li>
+      </ul>
+    </article>
+    <article class="action-card">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Current parent</h3>
+      <ul>
+        <li><a href="{{base}}portal/">KBI Portal</a><span>Attendance, results &amp; report cards</span></li>
+        <li><a href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer">Fees &amp; Accounts<span class="sr-only"> (opens in a new tab)</span></a><span>Fee statements and payments</span></li>
+        <li><a href="{{base}}calendar.html">School calendar</a></li>
+      </ul>
+    </article>
+    <article class="action-card">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg>Student or staff</h3>
+      <ul>
+        <li><a href="{{base}}portal/">KBI Portal</a><span>Sign in to your account</span></li>
+        <li><a href="{{base}}documents.html">Documents &amp; forms</a></li>
+        <li><a href="{{base}}contact.html">Contact the school</a></li>
+      </ul>
+    </article>
   </div>
 </section>
 
@@ -111,7 +127,26 @@ nav: home
       <div class="tool-chips"><span class="tool-chip">Scratch</span><span class="tool-chip">Micro:bit</span><span class="tool-chip">MakeCode</span><span class="tool-chip">Python</span></div>
       <p class="btn-row mt-6"><a class="btn btn-primary" href="{{base}}ict.html#techbase">See the Techbase courses</a> <a class="btn btn-secondary" href="{{base}}ict.html#education">Our ICT programme</a></p>
     </div>
-    <div class="code-card" aria-hidden="true"><b># a first Python program</b><br>name = <i>"KBI"</i><br>print(<i>"Hello,"</i>, name)<br><br><b># Knowledge in Humility</b></div>
+    <div class="demo" data-demo>
+      <p class="demo-label">A demo of what pupils learn. Not a live course.</p>
+      <div class="demo-panel" data-demo-panel="python">
+        <h3>Python</h3>
+        <pre class="demo-code"><code># a first Python program
+name = "KBI"
+print("Hello,", name)</code></pre>
+        <p class="demo-out" data-demo-out="python" aria-live="polite"></p>
+      </div>
+      <div class="demo-panel" data-demo-panel="scratch">
+        <h3>Scratch blocks</h3>
+        <div class="demo-blocks"><span class="blk blk--event">when green flag clicked</span><span class="blk blk--look">say &ldquo;Hello, KBI!&rdquo; for 2 seconds</span></div>
+        <p class="demo-out" data-demo-out="scratch" aria-live="polite"></p>
+      </div>
+      <div class="demo-panel" data-demo-panel="microbit">
+        <h3>micro:bit</h3>
+        <div class="led-grid" data-led-grid aria-hidden="true"></div>
+        <p class="demo-out" data-demo-out="microbit" aria-live="polite">Shows a heart on the 5&times;5 LED screen.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -154,9 +189,7 @@ nav: home
       <h2 id="news-title">What is happening at KBI</h2>
     </div>
     <div class="grid grid-3">
-      <article class="card news-card reveal"><div class="news-meta"><span class="badge">Admissions</span><span class="date-chip">Throughout the 2026/2027 session</span></div><h3>Admission Open for 2026-2027 Academic Session</h3><p>Admission applications are open all through the 2026/2027 Academic Session. Start online or visit the school&rsquo;s Administrative Block for an admission form.</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#announcements">Read more</a></div></article>
-      <article class="card news-card reveal"><div class="news-meta"><span class="badge">Term dates</span><span class="date-chip">Mon 4 Jan 2027</span></div><h3>Second Term Resumption</h3><p>School resumes for the Second Term on Monday, 4 January 2027. School bills for the Second Term are the same as the First Term.</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#announcements">Read more</a></div></article>
-      <article class="card news-card reveal"><div class="news-meta"><span class="badge badge--muted">Annual</span><span class="date-chip">Yearly</span></div><h3>Inter-House Sports &amp; Founders&rsquo; Day</h3><p>Competitive sports paired with a celebration of the school&rsquo;s founding.</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#events">See all events</a></div></article>
+      {{news_home}}
     </div>
     <p class="mt-5"><a class="btn btn-secondary" href="{{base}}news.html">All news &amp; events</a></p>
   </div>
