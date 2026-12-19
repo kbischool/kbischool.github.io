@@ -31,8 +31,12 @@
 - WhatsApp (confirmed number) in the mobile action bar, the home CTA band and the FAQ.
 - Documents: PDF and Word size chips. Facilities: category filter.
 
-## Still not done (and why)
-Interactive pathway timeline with tap-to-open stages, About "2012 to today" timeline (only two dated milestones exist in the school's text, too thin to publish), centralised facts data file, cross-document view transitions, scroll-driven reveals, desktop mega-menu, multi-step progress bar on the application form. These are polish or need more confirmed content; none block launch.
+## Added in the third batch
+- **Pathway:** tap a stage to open it. Horizontal on desktop, vertical on phones; all stages show without JavaScript. Exam badges come only from the school's own text.
+- **About timeline:** built from `src/data/history.json`, which holds only confirmed milestones (2012 founding, 2023/2024 STEM school-wide, 2026/2027 admissions open). It is short on purpose. To add more, edit that one file with the year, title and text the school confirms.
+
+## Still not done
+Centralised facts data file, cross-document view transitions, scroll-driven reveals, desktop mega-menu, multi-step progress bar on the application form. These are polish; none block launch.
 
 ## Tests run
 `npm run build`, `npm run check`, eslint and 130 portal tests pass. New scripts smoke-tested in jsdom. **Not run:** Lighthouse, real-browser screenshots, screen-reader pass, offline and update-ready checks.

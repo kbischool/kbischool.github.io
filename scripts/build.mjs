@@ -249,6 +249,15 @@ if (existsSync(newsFile)) {
   for (const p of pages) p.body = p.body.replace(/\{\{(news_\w+)\}\}/g, (all, k) => (k in nsubs ? nsubs[k] : all));
 }
 
+/* ---- School history timeline (src/data/history.json: confirmed milestones only) ------------ */
+const histFile = join(src, 'data', 'history.json');
+if (existsSync(histFile)) {
+  const hist = JSON.parse(read(histFile));
+  for (const m of hist.milestones) if (!m.year || !m.title) fail('history.json: every milestone needs a year and a title');
+  const tl = `<ol class="timeline">${hist.milestones.map((m) => `<li class="timeline-item"><span class="timeline-year">${esc(m.year)}</span><div><h3>${esc(m.title)}</h3>${m.text ? `<p>${esc(m.text)}</p>` : ''}</div></li>`).join('')}</ol>`;
+  for (const p of pages) p.body = p.body.replace('{{history_timeline}}', tl);
+}
+
 const sameAs = [
   'https://www.facebook.com/kbischoolsibadan/',
   'https://x.com/kbi_schools',

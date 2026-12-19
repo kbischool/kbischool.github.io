@@ -1,0 +1,8 @@
+{
+  "_help": "Only milestones the school has confirmed. Add one object per milestone: year (text), title, text. They are shown in this order on the About page.",
+  "milestones": [
+    { "year": "2012", "title": "KBI Schools is founded", "text": "Founded in Moniya, Ibadan under its Board of Directors, as a nursery and primary school." },
+    { "year": "2023/2024", "title": "STEM, Coding & Robotics goes school-wide", "text": "Introduced across the school in collaboration with Techbase, alongside Digital Technologies for every student." },
+    { "year": "2026/2027", "title": "Open for admission, Crèche to SSS3", "text": "Admission applications are open throughout the session across every level, up to KBI College." }
+  ]
+}

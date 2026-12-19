@@ -106,8 +106,10 @@
   /* ---- Pathway progress (homepage signature) -------------------------- */
   var pathway = $('[data-pathway]');
   var stages = pathway ? $$('.stage', pathway) : [];
+  var pathActive = 0, pathInteractive = false;
   function updatePathway() {
     if (!pathway) return;
+    if (pathInteractive && desktop.matches) return; /* horizontal mode follows the chosen stage instead of scrolling */
     var r = pathway.getBoundingClientRect(), vh = window.innerHeight, mid = vh * 0.55;
     var p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
     pathway.style.setProperty('--p', p.toFixed(3));
@@ -115,6 +117,27 @@
       var n = $('.stage-node', s).getBoundingClientRect();
       s.classList.toggle('is-passed', n.top < mid);
     });
+  }
+
+  /* Pathway: tap a stage to open it. Horizontal on desktop, vertical on phones. Everything shows without JavaScript. */
+  if (pathway && stages.length > 1) {
+    pathInteractive = true; pathway.classList.add('is-interactive');
+    var details = stages.map(function (st) {
+      var h3 = $('h3', st), btn = doc.createElement('button'), box = doc.createElement('div');
+      btn.type = 'button'; btn.className = 'stage-btn'; btn.textContent = h3.textContent; h3.textContent = ''; h3.appendChild(btn);
+      box.className = 'stage-detail'; box.id = 'stage-detail-' + stages.indexOf(st); btn.setAttribute('aria-controls', box.id);
+      Array.prototype.slice.call(st.children).forEach(function (c) { if (c !== h3 && !c.classList.contains('stage-node') && !c.classList.contains('stage-age')) box.appendChild(c); });
+      st.appendChild(box); return { btn: btn, box: box };
+    });
+    var setActive = function (i) {
+      pathActive = i;
+      details.forEach(function (d, k) { var on = k === i; d.btn.setAttribute('aria-expanded', on ? 'true' : 'false'); d.box.hidden = !on; });
+      stages.forEach(function (st, k) { st.classList.toggle('is-current', k === i); if (desktop.matches) st.classList.toggle('is-passed', k <= i); });
+      if (desktop.matches) pathway.style.setProperty('--p', ((i + 0.5) / stages.length).toFixed(3));
+    };
+    details.forEach(function (d, k) { d.btn.addEventListener('click', function () { setActive(k); }); });
+    desktop.addEventListener && desktop.addEventListener('change', function () { setActive(pathActive); updatePathway(); });
+    setActive(0);
   }
   updatePathway();
   window.addEventListener('resize', updatePathway, { passive: true });
