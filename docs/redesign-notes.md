@@ -7,10 +7,10 @@
 |---|---|
 | "PTA Chairman: To be confirmed" shown | True. Row removed |
 | Alumni "to be collected" / "as they are gathered" | True. Removed; page keeps true content and "Share your story" |
-| Three staff titles | True. Now "Lead Consultant" everywhere (matches prospectus, brochure, policies). **School to confirm** |
+| Three staff titles | True. Now "Lead Consultant" everywhere (matches prospectus, brochure, policies). School confirmed |
 | No campus photography | True. Layouts work without photos; shot-list in `docs/EDITORIAL-NOTES.md` |
 | No `portal.html` though README implied one | True. README fixed; explainer added at `ict.html#which-system` |
-| Primary 1-5 vs 1-6 | True conflict. **Not changed.** Site text says 1-5, forms offer Primary 6 |
+| Primary 1-5 vs 1-6 | True conflict. School confirmed **Primary 1-5**; Primary 6 removed from both forms |
 | E-learning and KBI Portal both point to `portal/` | True. "E-learning" label removed |
 | Hero and quick strip repeat the same links | True. Replaced (see below) |
 | News dates hard-coded in two places | True. Now one data file |
@@ -25,16 +25,20 @@
 - **Checks:** build fails on placeholder strings and old titles, and on images without `alt`; warns on expired notices.
 - **Content fixes:** PTA row, alumni wording, staff title.
 
-## Not done
-Cross-document view transitions, scroll-driven reveals, count-up stats, sticky condensing header, desktop mega-menu, interactive pathway timeline, Facilities filter/gallery slot, Documents file-type icons/size chips, Register two-mode switcher and multi-step form, Age-to-class finder, About timeline and values explorer, centralised facts file, mobile bottom bar WhatsApp. Each needs visual testing in a real browser; none depend on unconfirmed facts being invented.
+## Added in the second batch
+- Register page: "New family / Current parent" switcher (both forms still show without JavaScript; `#apply` and `#parents` still work).
+- Admission: age-to-class finder using only the printed age bands; FAQ "Can I visit the school?" (tours on Open Days); Primary 6 removed from forms.
+- WhatsApp (confirmed number) in the mobile action bar, the home CTA band and the FAQ.
+- Documents: PDF and Word size chips. Facilities: category filter.
+
+## Still not done (and why)
+Interactive pathway timeline with tap-to-open stages, About "2012 to today" timeline (only two dated milestones exist in the school's text, too thin to publish), centralised facts data file, cross-document view transitions, scroll-driven reveals, desktop mega-menu, multi-step progress bar on the application form. These are polish or need more confirmed content; none block launch.
 
 ## Tests run
-`npm run build`, `npm run check`, eslint, and the 130 portal tests pass. New scripts were smoke-tested in jsdom (tabs, demo, dialog, news cards). **Not run:** Lighthouse, real-browser screenshots, screen-reader pass, offline/update behaviour. Please check home, academics, news and ict at 360 px, in light and dark, before merging.
+`npm run build`, `npm run check`, eslint and 130 portal tests pass. New scripts smoke-tested in jsdom. **Not run:** Lighthouse, real-browser screenshots, screen-reader pass, offline and update-ready checks.
 
 ## Open questions for the school
-1. Primary 1-5 or 1-6, and the correct age bands?
-2. Babatunde Awoyemi's public title; Administrator, Bursar, PTA Chairman names.
-3. Which of E-payments and E-results are live?
-4. Is +234 812 690 9498 the admissions line? Are tours offered ("Book a visit")?
-5. May the graduation speech author be named?
-6. Who maintains `src/data/news.json`?
+1. Administrator, Bursar and PTA Chairman names (hidden until confirmed).
+2. Which of E-payments and E-results are live?
+3. May the graduation speech author be named?
+4. Who maintains `src/data/news.json`?

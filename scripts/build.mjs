@@ -117,7 +117,7 @@ if (existsSync(join(docsDir, 'catalog.json'))) {
           <div class="doc-item-main">
             <h3><a href="{{base}}documents/${d.id}.html">${esc(d.title)}</a></h3>
             <p>${esc(d.desc)}</p>
-            <p class="doc-meta"><span class="badge badge--muted">${esc(d.who)}</span>${d.docx ? '<span class="badge">Form</span>' : ''}</p>
+            <p class="doc-meta"><span class="badge badge--muted">${esc(d.who)}</span>${d.docx ? '<span class="badge">Form</span>' : ''}${d.pdf ? `<span class="badge badge--muted">PDF &middot; ${fileSize(d.pdf)}</span>` : ''}${d.docx ? `<span class="badge badge--muted">Word &middot; ${fileSize(d.docx)}</span>` : ''}</p>
           </div>
           <div class="doc-item-actions">${docActions(d, true)}</div>
         </li>`).join('')}

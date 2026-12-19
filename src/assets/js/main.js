@@ -408,5 +408,46 @@
     setBar();
   }
 
+
+  /* Registration: show one form at a time (both stay visible without JavaScript) */
+  var modeSw = $('[data-mode-switch]');
+  if (modeSw) {
+    var secApply = $('#apply'), secParents = $('#parents');
+    var showMode = function () {
+      var parents = location.hash === '#parents';
+      if (secApply) secApply.hidden = parents;
+      if (secParents) secParents.hidden = !parents;
+      $$('a', modeSw).forEach(function (a) { var on = (a.getAttribute('href') === '#parents') === parents; if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    window.addEventListener('hashchange', showMode); showMode();
+  }
+
+  /* Age-to-class finder (admission): uses only the age bands printed on the page */
+  var finder = $('[data-age-finder]');
+  if (finder) {
+    finder.hidden = false;
+    var pick = $('[data-age-pick]', finder), out = $('[data-age-out]', finder);
+    pick.addEventListener('change', function () {
+      out.innerHTML = pick.value ? 'Usual class: <strong>' + pick.value + '</strong>. Final placement follows the entrance assessment. <a href="' + base + 'documents.html">See the prospectus and forms</a>.' : '';
+    });
+  }
+
+  /* Facilities: filter by category */
+  $$('[data-filter-grid]').forEach(function (grid) {
+    var cards = $$('[data-cat]', grid), cats = [];
+    cards.forEach(function (c) { var k = c.getAttribute('data-cat'); if (cats.indexOf(k) < 0) cats.push(k); });
+    if (cats.length < 2) return;
+    var bar = doc.createElement('div'); bar.className = 'tab-list'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Filter facilities');
+    ['All'].concat(cats).forEach(function (k, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = k; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        cards.forEach(function (c) { c.hidden = !(k === 'All' || c.getAttribute('data-cat') === k); });
+      });
+      bar.appendChild(b);
+    });
+    grid.parentNode.insertBefore(bar, grid);
+  });
+
   onScroll();
 })();
