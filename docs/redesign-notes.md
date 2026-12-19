@@ -14,7 +14,7 @@
 | E-learning and KBI Portal both point to `portal/` | True. "E-learning" label removed |
 | Hero and quick strip repeat the same links | True. Replaced (see below) |
 | News dates hard-coded in two places | True. Now one data file |
-| Student speech named a student | Name removed until consent is confirmed |
+| Student speech named a student | Consent confirmed by the school; name restored |
 
 ## What changed
 - **Home:** hero keeps one primary and one secondary button; portals are a single "Already with us?" line. The duplicate quick-link strip is now an "I want to…" strip: New parent, Current parent, Student or staff. The decorative code card is now a small, labelled demo (Python, Scratch blocks, micro:bit LED grid with a Run button).
@@ -40,5 +40,4 @@ Interactive pathway timeline with tap-to-open stages, About "2012 to today" time
 ## Open questions for the school
 1. Administrator, Bursar and PTA Chairman names (hidden until confirmed).
 2. Which of E-payments and E-results are live?
-3. May the graduation speech author be named?
-4. Who maintains `src/data/news.json`?
+3. Who maintains `src/data/news.json`?

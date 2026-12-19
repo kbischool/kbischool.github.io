@@ -41,7 +41,7 @@ No campus photographs are in the repository. The Facilities page uses line icons
 
 ## Open items added during the redesign
 - **News is now data-driven.** Edit `src/data/news.json` only. The home page and News page both build from it. An `expires` date hides a notice automatically; `npm run check` warns when one has expired.
-- **Student graduation speech:** the author's name was removed from the page until the school confirms the student (and parent) consent. Put the name back in `news.html` only after consent.
+- **Student graduation speech:** the author, Sanni Aminat Opeyemi, is named. Consent was confirmed by the school.
 - **Babatunde Awoyemi's title** "Lead Consultant" is confirmed by the school.
 - **Primary 1-5 is confirmed.** Primary 6 was removed from both application forms and "Primary 5/6" became "Primary 5" on the Academics page.
 - **PTA Chairman, Administrator and Bursar names** are not shown until confirmed.
