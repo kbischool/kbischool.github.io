@@ -258,6 +258,14 @@ if (existsSync(histFile)) {
   for (const p of pages) p.body = p.body.replace('{{history_timeline}}', tl);
 }
 
+const facts = JSON.parse(readFileSync(join(root, 'src/data/facts.json'), 'utf8'));
+for (const k of ['phone', 'phoneDisplay', 'whatsapp', 'email', 'street', 'address', 'addressShort', 'founded']) if (!facts[k] || typeof facts[k] !== 'string') fail(`facts.json: "${k}" is missing`);
+if (!/^\+\d{10,15}$/.test(facts.phone) || !/^\d{10,15}$/.test(facts.whatsapp) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(facts.email)) fail('facts.json: phone, whatsapp or email is not in a valid format');
+const factTokens = {
+  fact_phone: facts.phone, fact_phone_display: facts.phoneDisplay, fact_whatsapp: facts.whatsapp, fact_email: facts.email,
+  fact_street: esc(facts.street), fact_address: esc(facts.address), fact_address_short: esc(facts.addressShort), fact_founded: facts.founded
+};
+
 const sameAs = [
   'https://www.facebook.com/kbischoolsibadan/',
   'https://x.com/kbi_schools',
@@ -272,13 +280,13 @@ const schoolLd = {
   url: homeUrl,
   logo: origin + base + 'assets/img/logo.png',
   image: origin + base + 'assets/img/og-image.png',
-  foundingDate: '2012',
+  foundingDate: facts.founded,
   slogan: 'Knowledge in Humility',
-  email: 'knowledgebaseschools@gmail.com',
-  telephone: '+2348126909498',
+  email: facts.email,
+  telephone: facts.phone,
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '15 Okikiolu Haven, Opposite IDC Primary School, Apapa Area',
+    streetAddress: facts.street,
     addressLocality: 'Moniya, Ibadan',
     addressRegion: 'Oyo State',
     addressCountry: 'NG'
@@ -292,7 +300,7 @@ const tokens = (s, extra = {}) => s
   .replace(/\{\{site\}\}/g, origin)
   .replace(/\{\{year\}\}/g, String(new Date().getFullYear()))
   .replace(/\{\{v\}\}/g, version)
-  .replace(/\{\{(\w+)\}\}/g, (all, k) => (k in extra ? extra[k] : all));
+  .replace(/\{\{(\w+)\}\}/g, (all, k) => (k in extra ? extra[k] : k in factTokens ? factTokens[k] : all));
 
 const sitemapEntries = [];
 for (const p of pages) {

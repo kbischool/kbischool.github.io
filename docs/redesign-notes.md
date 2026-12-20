@@ -35,8 +35,14 @@
 - **Pathway:** tap a stage to open it. Horizontal on desktop, vertical on phones; all stages show without JavaScript. Exam badges come only from the school's own text.
 - **About timeline:** built from `src/data/history.json`, which holds only confirmed milestones (2012 founding, 2023/2024 STEM school-wide, 2026/2027 admissions open). It is short on purpose. To add more, edit that one file with the year, title and text the school confirms.
 
+## Added in the fourth batch
+- **One facts file:** `src/data/facts.json` holds the phone, WhatsApp, email, address and founding year. Pages, footer, forms, the form fallback and the search-engine data all read it; `npm run check` fails if any link uses a different number or email.
+- **Desktop menu:** each link in the About, Admission, Academics and More menus now has a one-line description (hidden on phones, where the menu stays compact). More shows in two columns.
+- **Scroll reveal:** browsers that support scroll-driven animation use it; others keep the earlier observer-based reveal. Reduced-motion and print show everything at once.
+- **Application form:** three steps (Child, Parent or guardian, Review and send) with a progress bar and a summary before sending. Same fields, same checks and the same delivery; without JavaScript the whole form shows at once.
+
 ## Still not done
-Centralised facts data file, cross-document view transitions, scroll-driven reveals, desktop mega-menu, multi-step progress bar on the application form. These are polish; none block launch.
+Cross-document view transitions (they need testing against the service worker and offline page).
 
 ## Tests run
 `npm run build`, `npm run check`, eslint and 130 portal tests pass. New scripts smoke-tested in jsdom. **Not run:** Lighthouse, real-browser screenshots, screen-reader pass, offline and update-ready checks.
