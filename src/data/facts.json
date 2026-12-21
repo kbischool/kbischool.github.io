@@ -1,0 +1,11 @@
+{
+  "_help": "The school's contact facts, written once. Pages use them as {{fact_phone}}, {{fact_phone_display}}, {{fact_whatsapp}}, {{fact_email}}, {{fact_address}}, {{fact_address_short}}, {{fact_street}} and {{fact_founded}}. Change a value here and every page, the footer, the forms and the search-engine data follow.",
+  "phone": "+2348126909498",
+  "phoneDisplay": "+234 812 690 9498",
+  "whatsapp": "2348126909498",
+  "email": "knowledgebaseschools@gmail.com",
+  "street": "15 Okikiolu Haven, Opposite IDC Primary School, Apapa Area",
+  "address": "15, Okikiolu Haven, Opposite IDC Primary School, Apapa Area, Moniya, Ibadan, Oyo State",
+  "addressShort": "15, Okikiolu Haven, Moniya, Ibadan",
+  "founded": "2012"
+}

@@ -39,7 +39,7 @@
 <script src="{{base}}assets/js/calendar.js?v={{v}}" defer></script>
 {{jsonld}}
 </head>
-<body>
+<body data-wa="{{fact_whatsapp}}" data-mail="{{fact_email}}">
 <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false">
 <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -89,14 +89,14 @@
       <ul class="nav-list">
         <li class="nav-home"><a class="nav-link" href="{{base}}"{{current:home}}>Home</a></li>
         <li><details class="nav-group{{group:about}}"><summary>About</summary><div class="nav-panel">
-          <a href="{{base}}about.html#about-us">About us</a><a href="{{base}}about.html#history">Our history</a><a href="{{base}}about.html#values">Our values</a><a href="{{base}}about.html#management">Management and staff</a><a href="{{base}}about.html#management-history">Management history</a><a href="{{base}}about.html#prefects">Prefects</a></div></details></li>
+          <a href="{{base}}about.html#about-us"><span class="nav-t">About us</span><span class="nav-d">Who we are and what we stand for</span></a><a href="{{base}}about.html#history"><span class="nav-t">Our history</span><span class="nav-d">Milestones since 2012</span></a><a href="{{base}}about.html#values"><span class="nav-t">Our values</span><span class="nav-d">The character we build</span></a><a href="{{base}}about.html#management"><span class="nav-t">Management and staff</span><span class="nav-d">The people who lead the school</span></a><a href="{{base}}about.html#management-history"><span class="nav-t">Management history</span><span class="nav-d">Who has led KBI over the years</span></a><a href="{{base}}about.html#prefects"><span class="nav-t">Prefects</span><span class="nav-d">Our student leaders</span></a></div></details></li>
         <li><details class="nav-group{{group:admission}}"><summary>Admission</summary><div class="nav-panel">
-          <a href="{{base}}admission.html#prospectus">Prospectus</a><a href="{{base}}admission.html#procedure">Application procedure</a><a href="{{base}}register.html#apply">Apply here</a><a href="{{base}}admission.html#faq">Common questions</a><a href="{{base}}documents.html#admissions">Documents &amp; forms</a></div></details></li>
+          <a href="{{base}}admission.html#prospectus"><span class="nav-t">Prospectus</span><span class="nav-d">Everything about KBI in one place</span></a><a href="{{base}}admission.html#procedure"><span class="nav-t">Application procedure</span><span class="nav-d">How to apply, step by step</span></a><a href="{{base}}register.html#apply"><span class="nav-t">Apply here</span><span class="nav-d">Start an application online</span></a><a href="{{base}}admission.html#faq"><span class="nav-t">Common questions</span><span class="nav-d">Ages, documents and visits</span></a><a href="{{base}}documents.html#admissions"><span class="nav-t">Documents &amp; forms</span><span class="nav-d">Download forms and policies</span></a></div></details></li>
         <li><details class="nav-group{{group:academics}}"><summary>Academics</summary><div class="nav-panel">
-          <a href="{{base}}academics.html#curriculum">Curriculum</a><a href="{{base}}academics.html#classes">Classes</a><a href="{{base}}academics.html#subjects">Subjects</a><a href="{{base}}academics.html#practicals">Practicals</a><a href="{{base}}academics.html#timetables">Timetables</a><a href="{{base}}academics.html#exams">External examinations</a></div></details></li>
+          <a href="{{base}}academics.html#curriculum"><span class="nav-t">Curriculum</span><span class="nav-d">What and how we teach</span></a><a href="{{base}}academics.html#classes"><span class="nav-t">Classes</span><span class="nav-d">Crèche to SSS3</span></a><a href="{{base}}academics.html#subjects"><span class="nav-t">Subjects</span><span class="nav-d">Subjects by level</span></a><a href="{{base}}academics.html#practicals"><span class="nav-t">Practicals</span><span class="nav-d">Labs and hands-on work</span></a><a href="{{base}}academics.html#timetables"><span class="nav-t">Timetables</span><span class="nav-d">How the school day runs</span></a><a href="{{base}}academics.html#exams"><span class="nav-t">External examinations</span><span class="nav-d">WAEC, NECO, BECE and more</span></a></div></details></li>
         <li><a class="nav-link" href="{{base}}contact.html"{{current:contact}}>Contact</a></li>
         <li><details class="nav-group nav-more{{groupany:facilities,ict,alumni,news,documents,calendar}}"><summary>More</summary><div class="nav-panel">
-          <a href="{{base}}calendar.html">School calendar</a><a href="{{base}}documents.html">Documents &amp; forms</a><a href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer">Fees &amp; Accounts<span class="sr-only"> (opens in a new tab)</span></a><a href="{{base}}facilities.html">Facilities</a><a href="{{base}}ict.html">ICT and e-portals</a><a href="{{base}}alumni.html">Alumni</a><a href="{{base}}news.html">News &amp; events</a>
+          <a href="{{base}}calendar.html"><span class="nav-t">School calendar</span><span class="nav-d">Term dates, open days and breaks</span></a><a href="{{base}}documents.html"><span class="nav-t">Documents &amp; forms</span><span class="nav-d">Download forms and policies</span></a><a href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer"><span class="nav-t">Fees &amp; Accounts<span class="sr-only"> (opens in a new tab)</span></span><span class="nav-d">Fee statements and payments</span></a><a href="{{base}}facilities.html"><span class="nav-t">Facilities</span><span class="nav-d">Classrooms, labs and play areas</span></a><a href="{{base}}ict.html"><span class="nav-t">ICT and e-portals</span><span class="nav-d">Digital Technologies and portals</span></a><a href="{{base}}alumni.html"><span class="nav-t">Alumni</span><span class="nav-d">Our graduates and their network</span></a><a href="{{base}}news.html"><span class="nav-t">News &amp; events</span><span class="nav-d">Latest from the school</span></a>
         </div></details></li>
       </ul>
       <div class="nav-ctas"><a class="btn btn-primary nav-cta nav-portal" href="{{base}}portal/"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="hdr-label">Portal</span></a><a class="btn btn-primary nav-cta" href="{{base}}register.html#apply">Apply now</a></div>
@@ -124,7 +124,7 @@
           <a href="https://x.com/kbi_schools" target="_blank" rel="noopener noreferrer" aria-label="KBI Schools on X (opens in a new tab)"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></a>
           <a href="https://www.instagram.com/kbi_schools/" target="_blank" rel="noopener noreferrer" aria-label="KBI Schools on Instagram (opens in a new tab)"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
           <a href="https://www.linkedin.com/company/knowledge-base-international-schools/" target="_blank" rel="noopener noreferrer" aria-label="KBI Schools on LinkedIn (opens in a new tab)"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
-          <a href="https://wa.me/2348126909498" target="_blank" rel="noopener noreferrer" aria-label="Message KBI Schools on WhatsApp (opens in a new tab)"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+          <a href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer" aria-label="Message KBI Schools on WhatsApp (opens in a new tab)"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
         </div>
       </div>
       <div>
@@ -146,9 +146,9 @@
       <div>
         <h2>Contact</h2>
         <ul class="footer-list">
-          <li><a href="tel:+2348126909498">+234 812 690 9498</a></li>
-          <li><a href="mailto:knowledgebaseschools@gmail.com">knowledgebaseschools@gmail.com</a></li>
-          <li>15, Okikiolu Haven, Opposite IDC Primary School, Apapa Area, Moniya, Ibadan, Oyo State</li>
+          <li><a href="tel:{{fact_phone}}">{{fact_phone_display}}</a></li>
+          <li><a href="mailto:{{fact_email}}">{{fact_email}}</a></li>
+          <li>{{fact_address}}</li>
         </ul>
         <button class="btn btn-on-ink btn-sm mt-4 install-prompt-hide" type="button" data-install hidden>Install the app</button>
       </div>
@@ -162,7 +162,7 @@
 <nav class="action-bar" data-action-bar aria-label="Quick actions">
   <a href="{{base}}portal/"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>KBI Portal</span></a>
   <a href="https://fees.kbischools.com.ng/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Fees<span class="sr-only"> and Accounts (opens in a new tab)</span></span></a>
-  <a href="https://wa.me/2348126909498" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp<span class="sr-only"> (opens in a new tab)</span></span></a>
+  <a href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>WhatsApp<span class="sr-only"> (opens in a new tab)</span></span></a>
   <a class="is-primary" href="{{base}}register.html#apply"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span>Apply</span></a>
 </nav>
 <button class="icon-btn to-top" type="button" data-to-top aria-label="Back to top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>

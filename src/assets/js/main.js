@@ -180,6 +180,64 @@
     if (v.patternMismatch && el.type === 'tel') return 'Please enter a phone number using digits only, for example 08012345678.';
     return el.validationMessage;
   }
+  /* Application form: three short steps (Child, Parent, Review). All fields stay in one form and the same checks run,
+     so without JavaScript the whole form simply shows at once. */
+  $$('form[data-steps]').forEach(function (form) {
+    var titles = form.getAttribute('data-steps').split('|'), total = titles.length, now = 1;
+    var items = $$('[data-step]', form), submit = $('button[type="submit"]', form);
+    var bar = doc.createElement('ol'); bar.className = 'apply-steps'; bar.setAttribute('aria-label', 'Application progress');
+    var lis = titles.map(function (t, i) { var li = doc.createElement('li'); li.textContent = (i + 1) + '. ' + t; bar.appendChild(li); return li; });
+    var live = doc.createElement('p'); live.className = 'apply-live'; live.setAttribute('role', 'status'); live.tabIndex = -1;
+    var review = doc.createElement('dl'); review.className = 'review'; review.setAttribute('data-step', '3');
+    var nav = doc.createElement('div'); nav.className = 'apply-nav';
+    function btn(label, cls) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; return b; }
+    var back = btn('Back', 'btn-secondary'), next = btn('Next', 'btn-primary');
+    form.insertBefore(bar, form.firstChild); form.insertBefore(live, bar.nextSibling);
+    var consent = items.filter(function (w) { return w.getAttribute('data-step') === '3'; })[0];
+    form.insertBefore(review, consent); items.push(review);
+    form.insertBefore(nav, submit); nav.appendChild(back); nav.appendChild(next); nav.appendChild(submit);
+    function fieldsOf(n) {
+      return $$('input,select,textarea', form).filter(function (el) { var w = el.closest('[data-step]'); return w && +w.getAttribute('data-step') === n && el.type !== 'hidden'; });
+    }
+    function check(n) {
+      var first = null;
+      fieldsOf(n).forEach(function (el) { var ok = el.checkValidity(); setError(el, ok ? '' : messageFor(el)); if (!ok && !first) first = el; });
+      if (first) first.focus();
+      return !first;
+    }
+    function valueOf(id) { var el = doc.getElementById(id); return el && el.value ? (el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.value) : ''; }
+    function fillReview() {
+      review.textContent = '';
+      [['Child', 'r-child'], ['Date of birth', 'r-dob'], ['Class applying for', 'r-class'], ['Parent or guardian', 'r-parent'], ['Phone', 'r-phone'], ['Email', 'r-email']].forEach(function (r) {
+        var v = valueOf(r[1]); if (!v) return;
+        var row = doc.createElement('div'), dt = doc.createElement('dt'), dd = doc.createElement('dd');
+        dt.textContent = r[0]; dd.textContent = v; row.appendChild(dt); row.appendChild(dd); review.appendChild(row);
+      });
+    }
+    function show(n, move) {
+      now = n;
+      items.forEach(function (w) { w.hidden = +w.getAttribute('data-step') !== n; });
+      lis.forEach(function (li, i) { li.classList.toggle('is-done', i + 1 < n); if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      back.hidden = n === 1; next.hidden = n === total;
+      if (n === total) fillReview();
+      live.textContent = 'Step ' + n + ' of ' + total + ': ' + titles[n - 1] + (n === total ? '. Check your details, then send.' : '.');
+      if (move) live.focus();
+    }
+    next.addEventListener('click', function () { if (check(now)) show(now + 1, true); });
+    back.addEventListener('click', function () { show(now - 1, true); });
+    form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && now < total && e.target.tagName === 'INPUT') { e.preventDefault(); next.click(); } });
+    form.addEventListener('reset', function () { show(1, false); });
+    /* runs before the normal submit handler: never send from an early step, and jump back to any step with a problem */
+    form.addEventListener('submit', function (e) {
+      if (form.dataset.noajax) return;
+      if (now < total) { e.preventDefault(); e.stopImmediatePropagation(); next.click(); return; }
+      for (var n = 1; n < total; n++) {
+        if (!fieldsOf(n).every(function (el) { return el.checkValidity(); })) { e.preventDefault(); e.stopImmediatePropagation(); show(n, false); check(n); return; }
+      }
+    });
+    show(1, false);
+  });
+
   /* If automatic sending fails, hand the parent a ready-made email / WhatsApp message so nothing is lost. */
   function showFallback(form, err) {
     var lines = [], subj = 'Message from the KBI Schools website';
@@ -194,9 +252,9 @@
     if (!box) { box = doc.createElement('span'); box.className = 'status-actions'; err.querySelector('span').appendChild(box); }
     box.textContent = '';
     var mail = doc.createElement('a'); mail.className = 'btn btn-primary btn-sm'; mail.textContent = 'Send by email';
-    mail.href = 'mailto:knowledgebaseschools@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    mail.href = 'mailto:' + (doc.body.getAttribute('data-mail') || '') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
     var wa = doc.createElement('a'); wa.className = 'btn btn-secondary btn-sm'; wa.textContent = 'Send on WhatsApp';
-    wa.href = 'https://wa.me/2348126909498?text=' + encodeURIComponent(subj + '\n\n' + body); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+    wa.href = 'https://wa.me/' + (doc.body.getAttribute('data-wa') || '') + '?text=' + encodeURIComponent(subj + '\n\n' + body); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
     box.appendChild(mail); box.appendChild(wa);
   }
   $$('form[data-form]').forEach(function (form) {

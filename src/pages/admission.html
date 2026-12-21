@@ -87,7 +87,7 @@ subnav: prospectus|Prospectus; procedure|Application procedure; apply|Apply here
       </div>
       <div class="card">
         <span class="card-kicker">Or send a quick enquiry</span>
-        <form class="form mt-4" data-form action="https://formsubmit.co/knowledgebaseschools@gmail.com" method="POST" novalidate>
+        <form class="form mt-4" data-form action="https://formsubmit.co/{{fact_email}}" method="POST" novalidate>
           <input type="hidden" name="_cc" value="techbasengr@gmail.com">
           <input type="hidden" name="_subject" value="New admission enquiry - KBI Schools website">
           <input type="hidden" name="_template" value="table">
@@ -103,7 +103,7 @@ subnav: prospectus|Prospectus; procedure|Application procedure; apply|Apply here
           <button class="btn btn-primary" type="submit">Submit enquiry</button>
           <p class="form-note">We use these details only to reply to your enquiry. The form is delivered to the school by email through FormSubmit, a third-party email service.</p>
           <p class="status status--ok" data-status-ok role="status" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Thank you, your enquiry has been sent. Our admissions team will contact you shortly.</span></p>
-          <p class="status status--err" data-status-err role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>We could not send this automatically. Use the buttons below, or email <a href="mailto:knowledgebaseschools@gmail.com">knowledgebaseschools@gmail.com</a> or message us on <a href="https://wa.me/2348126909498" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
+          <p class="status status--err" data-status-err role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>We could not send this automatically. Use the buttons below, or email <a href="mailto:{{fact_email}}">{{fact_email}}</a> or message us on <a href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
         </form>
       </div>
     </div>
@@ -117,7 +117,7 @@ subnav: prospectus|Prospectus; procedure|Application procedure; apply|Apply here
       <details><summary>Is there a fee discount for siblings?</summary><div><p>Yes. Families with two or more children enrolled at KBI Schools enjoy a sibling discount on fees. See the Prospectus above for the fee-transparency policy.</p></div></details>
       <details><summary>Do all new pupils sit an entrance exam?</summary><div><p>New entrants into Nursery through Secondary sit an entrance/placement exam during term holidays. JSS1 entrants also sit the Common Entrance / Placement-Screening exam where applicable.</p></div></details>
       <details><summary>What documents do I need to apply?</summary><div><p>A completed admission form, two recent passport photographs, the child&rsquo;s birth certificate or age declaration, a previous school&rsquo;s testimonial/report card for transfers, and an immunisation record for Crèche/Nursery applicants.</p></div></details>
-      <details><summary>Can I visit the school?</summary><div><p>Yes. Tours are offered on Open Days. Contact the school office or message us on WhatsApp to ask when the next Open Day is.</p><p class="mt-3"><a class="btn btn-secondary btn-sm" href="https://wa.me/2348126909498" target="_blank" rel="noopener noreferrer">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a></p></div></details>
+      <details><summary>Can I visit the school?</summary><div><p>Yes. Tours are offered on Open Days. Contact the school office or message us on WhatsApp to ask when the next Open Day is.</p><p class="mt-3"><a class="btn btn-secondary btn-sm" href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a></p></div></details>
       <details><summary>Are scholarships available?</summary><div><p>Yes. A merit-based scholarship programme rewards high-performing students, reviewed each session based on assessment performance.</p></div></details>
       <details><summary>What age groups does KBI Schools admit?</summary><div><p>From Crèche (6 months&ndash;1 year) right through to SSS 3 (14&ndash;16 years). See the full class structure and age guide above. Age bands are indicative; final placement follows the entrance assessment.</p></div></details>
     </div>

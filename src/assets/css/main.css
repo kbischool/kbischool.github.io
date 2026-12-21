@@ -675,3 +675,37 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .timeline-item h3{font-size:var(--step-1)}
 .timeline-item p{color:var(--muted);max-width:40rem}
 @media (min-width:48rem){.timeline-item{grid-template-columns:8rem 1fr;gap:var(--space-4)}}
+
+/* Desktop menu: each link has a one-line description */
+.nav-d{display:none}
+@media (min-width:64rem){
+  .nav-panel{min-width:20rem}
+  .nav-panel a{flex-direction:column;align-items:flex-start;justify-content:center;gap:.1rem;padding:.55rem .75rem}
+  .nav-t{font-weight:600;color:var(--text)}
+  .nav-d{display:block;font-size:.8125rem;line-height:1.35;color:var(--muted);font-weight:400}
+  .nav-more .nav-panel{grid-template-columns:1fr 1fr;min-width:34rem}
+}
+/* Scroll-driven reveal where the browser supports it; the observer-based reveal above is the fallback */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    @keyframes kbi-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    .js .reveal{opacity:1;transform:none;transition:none;animation:kbi-rise linear both;animation-timeline:view();animation-range:entry 4% entry 52%}
+  }
+}
+@media print{.js .reveal{animation:none!important;opacity:1!important;transform:none!important}}
+/* Application form steps */
+.apply-steps{display:flex;gap:var(--space-2);list-style:none;margin:0;padding:0}
+.apply-steps li{flex:1;display:flex;flex-direction:column;gap:.4rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.apply-steps li::before{content:"";height:.3rem;border-radius:var(--radius-pill);background:var(--line)}
+.apply-steps li.is-done::before,.apply-steps li[aria-current="step"]::before{background:var(--brand)}
+.apply-steps li[aria-current="step"]{color:var(--text)}
+@media (max-width:39.99rem){.apply-steps li:not([aria-current="step"]){font-size:0;gap:0}}
+.apply-live{margin:0;font-size:var(--step--1);color:var(--muted)}
+.apply-live:focus{outline:none}
+.apply-nav{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.review{margin:0;padding:var(--space-4);border:var(--border);border-radius:var(--radius-m);background:var(--sunken);display:grid;gap:var(--space-2)}
+.review div{display:flex;flex-wrap:wrap;gap:.25rem var(--space-3)}
+.review dt{min-width:9.5rem;color:var(--muted);font-size:var(--step--1)}
+.review dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.form--grid>.apply-steps,.form--grid>.apply-live,.form--grid>.apply-nav,.form--grid>.review{grid-column:1/-1}
+[data-step][hidden]{display:none!important}

@@ -108,6 +108,17 @@ for (const f of htmlFiles) {
   for (const m of t.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) bad(`${f}: <img> without alt: ${m[0].slice(0, 80)}`);
 }
 
+// The school's phone, WhatsApp and email come from src/data/facts.json; any other number or address in a link means a page bypassed it.
+{
+  const facts = JSON.parse(readFileSync(join(dist, '..', 'src/data/facts.json'), 'utf8'));
+  for (const f of htmlFiles) {
+    const html = readFileSync(join(dist, f), 'utf8');
+    for (const m of html.matchAll(/href="tel:([^"]+)"/g)) if (m[1] !== facts.phone) problems.push(`${f}: phone link ${m[1]} is not the number in facts.json`);
+    for (const m of html.matchAll(/https:\/\/wa\.me\/(\d+)/g)) if (m[1] !== facts.whatsapp) problems.push(`${f}: WhatsApp link ${m[1]} is not the number in facts.json`);
+    for (const m of html.matchAll(/mailto:([^"?]+)/g)) if (m[1] !== facts.email) problems.push(`${f}: email link ${m[1]} is not the address in facts.json`);
+  }
+}
+
 // Announcements past their "expires" date are hidden by the build; remind the editor to tidy news.json.
 {
   const nf = join(dist, '..', 'src/data/news.json');

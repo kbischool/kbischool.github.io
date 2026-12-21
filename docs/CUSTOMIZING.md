@@ -30,3 +30,8 @@ Edit files on github.com with the pencil icon, then **Commit changes**. The site
 ## Add a news item
 
 Copy one `<article class="card news-card reveal">...</article>` block in `src/pages/news.html`, then change the date, heading and text.
+
+
+## Contact details
+
+The school phone, WhatsApp, email and address are in `src/data/facts.json`. Edit that one file; do not type them into pages. `npm run check` fails if a page links to a different number or email.
