@@ -709,3 +709,8 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .review dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .form--grid>.apply-steps,.form--grid>.apply-live,.form--grid>.apply-nav,.form--grid>.review{grid-column:1/-1}
 [data-step][hidden]{display:none!important}
+
+/* "Parents & students" is shortened to "Parents" in the desktop bar where space is tight */
+.lbl-s{display:none}
+@media (min-width:64rem) and (max-width:89.99rem){.lbl-l{display:none}.lbl-s{display:inline}}
+@media (min-width:64rem) and (max-width:70rem){.nav-link,.nav-group>summary{padding-inline:.38rem}.nav-list{gap:0}}

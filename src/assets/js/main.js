@@ -180,6 +180,20 @@
     if (v.patternMismatch && el.type === 'tel') return 'Please enter a phone number using digits only, for example 08012345678.';
     return el.validationMessage;
   }
+  /* Announcements carry an expiry date. The build already leaves out expired ones; this also hides any that expire
+     while a page is cached or the site has not been rebuilt yet. */
+  (function () {
+    var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    $$('[data-expires]').forEach(function (card) {
+      if (card.getAttribute('data-expires') >= today) return;
+      var grid = card.parentNode; card.remove();
+      if (grid && !$('.news-card', grid) && !$('[data-news-empty]', grid)) {
+        var p = doc.createElement('p'); p.className = 'muted'; p.setAttribute('data-news-empty', '');
+        p.textContent = 'There are no current announcements. Please check back soon or ask the school office.'; grid.appendChild(p);
+      }
+    });
+  })();
+
   /* Application form: three short steps (Child, Parent, Review). All fields stay in one form and the same checks run,
      so without JavaScript the whole form simply shows at once. */
   $$('form[data-steps]').forEach(function (form) {
