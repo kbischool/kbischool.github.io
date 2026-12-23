@@ -41,6 +41,11 @@
 - **Scroll reveal:** browsers that support scroll-driven animation use it; others keep the earlier observer-based reveal. Reduced-motion and print show everything at once.
 - **Application form:** three steps (Child, Parent or guardian, Review and send) with a progress bar and a summary before sending. Same fields, same checks and the same delivery; without JavaScript the whole form shows at once.
 
+## Added in the fifth batch
+- **Parents & students:** a desktop menu group ("Parents" in the bar, "Parents & students" on phones and wide screens) with the KBI Portal, Fees & Accounts and a "Which one do I use?" page (`parents.html`) that explains each in one line and says they are separate sign-ins. Also linked from the home page "Current parent" card and the footer.
+- **News:** announcements stay in `src/data/news.json` (home page and News page both read it). Expired notices are left out at build time and now also hidden in the browser, so a notice cannot stay up past its date on a cached page.
+- **Decisions confirmed by the school:** classes are Primary 1 to 5; Babatunde Awoyemi's title is Lead Consultant; placeholder text removed. `npm run check` now fails on "Primary 6" as well as the earlier placeholder phrases.
+
 ## Still not done
 Cross-document view transitions (they need testing against the service worker and offline page).
 

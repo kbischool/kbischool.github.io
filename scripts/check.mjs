@@ -98,7 +98,7 @@ if (existsSync(docFiles)) {
 // Internal placeholders and conflicting staff titles must never reach parents.
 for (const f of htmlFiles) {
   const t = readFileSync(join(dist, f), 'utf8');
-  const m = t.match(/(to be confirmed|to be collected|as they are gathered|Consultant \/ Manager|School Consultant)/i);
+  const m = t.match(/(to be confirmed|to be collected|as they are gathered|Consultant \/ Manager|School Consultant|Primary 6)/i);
   if (m) bad(`${f}: contains "${m[0]}" (internal placeholder or conflicting title)`);
 }
 

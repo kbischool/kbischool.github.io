@@ -238,13 +238,13 @@ if (existsSync(newsFile)) {
   }
   const meta = (badge, date, muted) => `<div class="news-meta"><span class="badge${muted ? ' badge--muted' : ''}">${esc(badge)}</span>${date ? `<span class="date-chip">${esc(date)}</span>` : ''}</div>`;
   const homeCards = live.filter((a) => (a.where || []).includes('home')).slice(0, 2).map((a) =>
-    `<article class="card news-card reveal">${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.summary || a.body)}</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#announcements">Read more</a></div></article>`);
+    `<article class="card news-card reveal"${a.expires ? ` data-expires="${a.expires}"` : ''}>${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.summary || a.body)}</p><div class="row"><a class="btn btn-ghost" href="{{base}}news.html#announcements">Read more</a></div></article>`);
   if (news.annual) homeCards.push(`<article class="card news-card reveal">${meta(news.annual.badge, news.annual.date, true)}<h3>${esc(news.annual.title)}</h3><p>${esc(news.annual.summary)}</p><div class="row"><a class="btn btn-ghost" href="{{base}}${news.annual.cta.href}">${esc(news.annual.cta.label)}</a></div></article>`);
   const newsCards = live.filter((a) => (a.where || []).includes('news')).map((a) =>
-    `<article class="card news-card reveal">${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${a.cta ? `<div class="row"><a class="btn btn-secondary btn-sm" href="{{base}}${a.cta.href}">${esc(a.cta.label)}</a></div>` : ''}</article>`);
+    `<article class="card news-card reveal"${a.expires ? ` data-expires="${a.expires}"` : ''}>${meta(a.badge, a.date)}<h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${a.cta ? `<div class="row"><a class="btn btn-secondary btn-sm" href="{{base}}${a.cta.href}">${esc(a.cta.label)}</a></div>` : ''}</article>`);
   const nsubs = {
     news_home: homeCards.join('\n      '),
-    news_announcements: newsCards.length ? newsCards.join('\n      ') : '<p class="muted">There are no current announcements. Please check back soon or ask the school office.</p>'
+    news_announcements: newsCards.length ? newsCards.join('\n      ') : '<p class="muted" data-news-empty>There are no current announcements. Please check back soon or ask the school office.</p>'
   };
   for (const p of pages) p.body = p.body.replace(/\{\{(news_\w+)\}\}/g, (all, k) => (k in nsubs ? nsubs[k] : all));
 }
