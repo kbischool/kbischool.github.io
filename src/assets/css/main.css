@@ -714,3 +714,18 @@ html:not(.js) .stage-node{background:var(--brand);border-color:var(--brand);colo
 .lbl-s{display:none}
 @media (min-width:64rem) and (max-width:89.99rem){.lbl-l{display:none}.lbl-s{display:inline}}
 @media (min-width:64rem) and (max-width:70rem){.nav-link,.nav-group>summary{padding-inline:.38rem}.nav-list{gap:0}}
+
+/* Quick-action links are tappable buttons, not underlined text */
+.action-card ul{gap:.55rem}
+.action-card li a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);width:100%;min-height:3.25rem;padding:.65rem .95rem;border:var(--border);border-radius:var(--radius-m);background:var(--sunken);color:var(--text);text-decoration:none;font-weight:600;transition:background-color .15s,border-color .15s,transform .15s}
+.action-card li a::after{content:"";flex:none;width:.6rem;height:.6rem;border-top:2px solid var(--brand);border-right:2px solid var(--brand);transform:rotate(45deg);margin-right:.2rem}
+.action-card li a:hover{background:var(--brand-soft);border-color:var(--brand)}
+.action-card li a:active{transform:scale(.99)}
+.action-card .ac-text{display:grid;gap:.1rem;min-width:0}
+.action-card .ac-text b{font-weight:700;overflow-wrap:anywhere}
+.action-card .ac-text small{font-size:var(--step--1);font-weight:400;color:var(--muted)}
+.hero-existing{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.hero-existing a{display:inline-flex;align-items:center;min-height:2.5rem;padding:.35rem .95rem;border:var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--text);text-decoration:none;font-weight:700;box-shadow:var(--shadow-s)}
+.hero-existing a:hover{background:var(--brand-soft);border-color:var(--brand)}
+.hero-existing [aria-hidden="true"]{display:none}
+.action-card li a .ac-text{margin:0;padding:0;font-size:inherit;color:inherit}
