@@ -296,6 +296,7 @@
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
       var data = new FormData(form);
       data.delete('redirect'); // only for visitors without JavaScript; here we want a JSON answer
+      if (data.get('email') === '') data.delete('email'); // optional on the enquiry form
       fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (j) { if (j && (j.success === 'false' || j.success === false)) throw new Error('rejected'); ok.hidden = false; form.reset(); $$('.touched', form).forEach(function (n) { n.classList.remove('touched'); }); ok.focus(); })
