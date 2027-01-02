@@ -255,9 +255,9 @@
   /* If automatic sending fails, hand the parent a ready-made email / WhatsApp message so nothing is lost. */
   function showFallback(form, err) {
     var lines = [], subj = 'Message from the KBI Schools website';
-    var sj = $('input[name="_subject"]', form); if (sj && sj.value) subj = sj.value;
+    var sj = $('input[name="subject"]', form); if (sj && sj.value) subj = sj.value;
     $$('input,select,textarea', form).forEach(function (el) {
-      if (!el.name || el.name.charAt(0) === '_' || el.closest('.hp')) return;
+      if (!el.name || el.type === 'hidden' || el.closest('.hp')) return;
       if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
       if (el.value) lines.push(el.name + ': ' + el.value);
     });
@@ -287,7 +287,7 @@
         var valid = el.checkValidity(); setError(el, valid ? '' : messageFor(el)); if (!valid && !first) first = el;
       });
       if (first) { first.focus(); return; }
-      var hp = $('.hp input', form); if (hp && hp.value) { ok.hidden = false; form.reset(); return; }
+      var hp = $('.hp input', form); if (hp && hp.checked) { ok.hidden = false; form.reset(); return; }
       if (navigator.onLine === false) { err.hidden = false; err.focus(); return; }
       btn.disabled = true; btn.textContent = '';
       var sp = doc.createElement('span'); sp.className = 'spinner'; sp.setAttribute('aria-hidden', 'true');
@@ -295,7 +295,8 @@
       var ctrl = 'AbortController' in window ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
       var data = new FormData(form);
-      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+      data.delete('redirect'); // only for visitors without JavaScript; here we want a JSON answer
+      fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (j) { if (j && (j.success === 'false' || j.success === false)) throw new Error('rejected'); ok.hidden = false; form.reset(); $$('.touched', form).forEach(function (n) { n.classList.remove('touched'); }); ok.focus(); })
         .catch(function () { showFallback(form, err); err.hidden = false; err.focus(); })
