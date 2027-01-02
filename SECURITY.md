@@ -1,6 +1,6 @@
 # Security
 
-This is a static website with no accounts and no stored data. Enquiry forms send directly to the school's email through FormSubmit.
+This is a static website with no accounts and no stored data. Enquiry forms send directly to the school's email through Web3Forms.
 
 To report a vulnerability, email techbasengr@gmail.com with the page address and what you found. Please do not post details publicly until it has been fixed.
 

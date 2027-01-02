@@ -48,7 +48,7 @@ With GitHub Desktop: click **Fetch origin**, edit the file in any text editor, t
 
 ## The contact, enquiry and registration forms
 
-All forms (Contact, the quick admission enquiry, the admission application and the parent portal registration on the Register page) send through FormSubmit to knowledgebaseschools@gmail.com (copy to techbasengr@gmail.com). To stop the copy, delete the `_cc` line from each form. Because the form now returns visitors to this site instead of kbischools.com.ng, FormSubmit may ask for a **one-time confirmation** the first time a message arrives. Open the email from FormSubmit and click the confirmation button. Until you do, messages may not be delivered. Send a test message after merging.
+All forms (Contact, the quick admission enquiry, the admission application and the parent portal registration on the Register page) send through Web3Forms to the email address that the access key was created with (knowledgebaseschools@gmail.com). The key is the hidden `access_key` field in each form and is safe to publish. To send messages elsewhere, create a new key at web3forms.com and replace it. Send a test message after any change.
 
 ## Connect a custom domain
 
