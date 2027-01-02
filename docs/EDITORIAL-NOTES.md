@@ -28,7 +28,7 @@ Facts and photos still waiting for confirmation from the school. These used to a
 
 ## Forms
 
-Enquiry forms use FormSubmit. See the "enquiry forms" section in [DEPLOYMENT.md](DEPLOYMENT.md) for the one-time email confirmation.
+Enquiry forms use Web3Forms. See the "enquiry forms" section in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Photos
 

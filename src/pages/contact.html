@@ -28,19 +28,17 @@ lede: Reach the KBI Schools office directly, or send a message and our admission
     </div>
     <div class="card">
       <span class="card-kicker">Send a message</span>
-      <form class="form mt-4" data-form action="https://formsubmit.co/{{fact_email}}" method="POST" novalidate>
-        <input type="hidden" name="_cc" value="techbasengr@gmail.com">
-        <input type="hidden" name="_subject" value="New message - KBI Schools website contact form">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="{{site}}{{base}}contact.html?sent=true">
-        <div class="field hp" aria-hidden="true"><label for="c-hp">Leave this field empty</label><input id="c-hp" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>
+      <form class="form mt-4" data-form action="https://api.web3forms.com/submit" method="POST" novalidate>
+        <input type="hidden" name="access_key" value="aca5c8a4-6983-42b6-9132-e0d29651763d">
+        <input type="hidden" name="subject" value="New message - KBI Schools website contact form">
+        <input type="hidden" name="redirect" value="{{site}}{{base}}contact.html?sent=true">
+        <div class="field hp" aria-hidden="true"><label for="c-hp">Leave this field empty</label><input id="c-hp" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" required aria-describedby="c-name-err"><span class="error" id="c-name-err"></span></div>
         <div class="field"><label for="c-ward">Child/ward&rsquo;s name &amp; class <span class="opt">(optional)</span></label><input id="c-ward" name="Child/ward's name &amp; class" autocomplete="off"></div>
         <div class="field"><label for="c-reach">Email or phone</label><input id="c-reach" name="Email or phone" autocomplete="email" required aria-describedby="c-reach-err"><span class="error" id="c-reach-err"></span></div>
         <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="Message" rows="5" required aria-describedby="c-msg-err"></textarea><span class="error" id="c-msg-err"></span></div>
         <button class="btn btn-primary" type="submit">Send message</button>
-        <p class="form-note">We use these details only to reply to your message. The form is delivered to the school by email through FormSubmit, a third-party email service.</p>
+        <p class="form-note">We use these details only to reply to your message. The form is delivered to the school by email through Web3Forms, a third-party email service.</p>
         <p class="status status--ok" data-status-ok role="status" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Message sent. We will get back to you shortly.</span></p>
         <p class="status status--err" data-status-err role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>We could not send this automatically. Use the buttons below, or email <a href="mailto:{{fact_email}}">{{fact_email}}</a> or message us on <a href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
       </form>

@@ -42,7 +42,7 @@ Browse the site at [kbischools.com.ng](https://kbischools.com.ng/). Use **Apply 
 
 ## Tech stack
 
-Hand-written semantic HTML, CSS and a small amount of JavaScript. A zero-dependency Node build script assembles the pages from templates. Fonts: Sora and Inter via Fontsource (SIL Open Font License), self-hosted. Hosted on GitHub Pages and deployed by GitHub Actions. Forms (contact, enquiry, admission application, parent registration) use [FormSubmit](https://formsubmit.co/).
+Hand-written semantic HTML, CSS and a small amount of JavaScript. A zero-dependency Node build script assembles the pages from templates. Fonts: Sora and Inter via Fontsource (SIL Open Font License), self-hosted. Hosted on GitHub Pages and deployed by GitHub Actions. Forms (contact, enquiry, admission application, parent registration) use [Web3Forms](https://web3forms.com/).
 
 ## Project structure
 

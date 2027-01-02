@@ -87,13 +87,11 @@ subnav: prospectus|Prospectus; procedure|Application procedure; apply|Apply here
       </div>
       <div class="card">
         <span class="card-kicker">Or send a quick enquiry</span>
-        <form class="form mt-4" data-form action="https://formsubmit.co/{{fact_email}}" method="POST" novalidate>
-          <input type="hidden" name="_cc" value="techbasengr@gmail.com">
-          <input type="hidden" name="_subject" value="New admission enquiry - KBI Schools website">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="{{site}}{{base}}admission.html?sent=true#apply">
-          <div class="field hp" aria-hidden="true"><label for="a-hp">Leave this field empty</label><input id="a-hp" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>
+        <form class="form mt-4" data-form action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <input type="hidden" name="access_key" value="aca5c8a4-6983-42b6-9132-e0d29651763d">
+          <input type="hidden" name="subject" value="New admission enquiry - KBI Schools website">
+          <input type="hidden" name="redirect" value="{{site}}{{base}}admission.html?sent=true#apply">
+          <div class="field hp" aria-hidden="true"><label for="a-hp">Leave this field empty</label><input id="a-hp" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off"></div>
           <div class="field"><label for="a-child">Child&rsquo;s full name</label><input id="a-child" name="Child's full name" autocomplete="off" required aria-describedby="a-child-err"><span class="error" id="a-child-err"></span></div>
           <div class="field"><label for="a-class">Class applying for</label><select id="a-class" name="Class applying for" required aria-describedby="a-class-err"><option value="" selected disabled>Choose a class</option><option>Crèche</option><option>Playgroup 1</option><option>Playgroup 2</option><option>Nursery</option><option>Primary</option><option>JSS</option><option>SSS</option></select><span class="error" id="a-class-err"></span></div>
           <div class="field"><label for="a-parent">Parent / guardian name</label><input id="a-parent" name="Parent/guardian name" autocomplete="name" required aria-describedby="a-parent-err"><span class="error" id="a-parent-err"></span></div>
@@ -101,7 +99,7 @@ subnav: prospectus|Prospectus; procedure|Application procedure; apply|Apply here
           <div class="field"><label for="a-email">Email <span class="opt">(optional)</span></label><input id="a-email" name="Email" type="email" inputmode="email" autocomplete="email" aria-describedby="a-email-err"><span class="error" id="a-email-err"></span></div>
           <div class="field"><label for="a-msg">Message <span class="opt">(optional)</span></label><textarea id="a-msg" name="Message" rows="3"></textarea></div>
           <button class="btn btn-primary" type="submit">Submit enquiry</button>
-          <p class="form-note">We use these details only to reply to your enquiry. The form is delivered to the school by email through FormSubmit, a third-party email service.</p>
+          <p class="form-note">We use these details only to reply to your enquiry. The form is delivered to the school by email through Web3Forms, a third-party email service.</p>
           <p class="status status--ok" data-status-ok role="status" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Thank you, your enquiry has been sent. Our admissions team will contact you shortly.</span></p>
           <p class="status status--err" data-status-err role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>We could not send this automatically. Use the buttons below, or email <a href="mailto:{{fact_email}}">{{fact_email}}</a> or message us on <a href="https://wa.me/{{fact_whatsapp}}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</span></p>
         </form>
