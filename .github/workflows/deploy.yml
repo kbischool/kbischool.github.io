@@ -58,7 +58,7 @@ jobs:
         run: npm run check
       - name: Lighthouse report (mobile, reports only, never blocks)
         continue-on-error: true
-        uses: treosh/lighthouse-ci-action@12.6.2
+        uses: treosh/lighthouse-ci-action@13.9.0
         with:
           configPath: .lighthouserc.json
           uploadArtifacts: true
