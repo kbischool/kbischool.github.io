@@ -16,7 +16,7 @@
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource-variable/sora": "^6.0.1",
     "@firebase/rules-unit-testing": "^6.0.0",
-    "eslint": "^9.0.0",
+    "eslint": "^10.17.0",
     "firebase-tools": "^16.0.1",
     "jsdom": "^25.0.1",
     "vite": "^8.4.0",
